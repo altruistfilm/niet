@@ -40,6 +40,8 @@ p.mu,.mu{color:var(--mu);font-size:14px;line-height:1.45}
 .f input,.f select,.f textarea{width:100%;border:1.5px solid var(--ln);border-radius:14px;padding:13px 14px;font-size:16px;background:#fff;color:var(--tx);font-family:inherit;outline:none;appearance:none}
 .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--ac)}
 .f textarea{min-height:90px;resize:vertical}
+.f.err label{color:var(--no)}
+.f.err input,.f.err select,.f.err .phone{border-color:var(--no)!important;background:#FFF5F5}
 .phone{display:flex;align-items:center;border:1.5px solid var(--ln);border-radius:14px;background:#fff;overflow:hidden}
 .phone span{padding:0 4px 0 14px;font-weight:700}
 .phone input{border:0!important}
@@ -271,11 +273,28 @@ function pickPhoto(inp){
 async function saveForm(){
   saveFormState();
   const d = draft.form, gender = me ? me.gender : draft.gender;
-  const need = [["name",d.name],["city",d.city],["edu",d.edu],["status",d.status],["kids",d.kids],["namaz",d.namaz]];
-  if (gender==="w") need.push(["cover",d.cover]);
-  if (need.some(([,v]) => v===""||v===undefined||v===null) || !d.age) return toast(L("Бардык талааларды толтуруңуз","Заполните все поля"));
+  document.querySelectorAll(".f.err").forEach(el => el.classList.remove("err"));
   const digits = String(d.phone).replace(/\D/g,"");
-  if (digits.length !== 9) return toast(errText("phone"));
+  const age = parseInt(d.age, 10);
+  const empty = v => v===""||v===undefined||v===null||String(v).trim()==="";
+  const checks = [
+    ["name",   empty(d.name),                          L("Атыңыз","Имя")],
+    ["age",    !(age>=18 && age<=80),                  L("Жашыңыз (18–80)","Возраст (18–80)")],
+    ["city",   empty(d.city),                          L("Шаар","Город")],
+    ["phone",  digits.length!==9,                      L("Телефон (9 сан)","Телефон (9 цифр)")],
+    ["edu",    empty(d.edu),                           L("Билими","Образование")],
+    ["status", empty(d.status),                        L("Үй-бүлөлүк абалы","Семейное положение")],
+    ["kids",   empty(d.kids),                          L("Балдары","Дети")],
+    ["cover",  gender==="w" && empty(d.cover),         L("Жабынуу","Покрытие")],
+    ["namaz",  empty(d.namaz),                         L("Намаз","Намаз")]
+  ].filter(c => c[1]);
+  if (checks.length) {
+    checks.forEach(([k]) => { const el = $("#f_"+k); el && el.closest(".f").classList.add("err"); });
+    const first = $("#f_"+checks[0][0]);
+    if (first) first.closest(".f").scrollIntoView({ behavior:"smooth", block:"center" });
+    haptic("heavy");
+    return toast(L("Толтуруңуз: ","Заполните: ") + checks.map(c=>c[2]).join(", "));
+  }
   const b = $("#sv"); b.disabled = true; b.textContent = L("Жөнөтүлүүдө…","Отправка…");
   const r = await call("save", { p:{ ...d, gender, phone:"+996"+digits }, photo: d.photo || undefined });
   if (r.error) { b.disabled=false; b.textContent=L("Кайра жөнөтүү","Отправить снова"); return toast(errText(r.error)); }
@@ -478,6 +497,7 @@ async function pay(){
 function copyPhone(){ const n = PAY_PHONE.replace(/\s/g,""); try { navigator.clipboard.writeText(n).then(()=>toast(L("Көчүрүлдү","Скопировано"))).catch(()=>toast(n)); } catch(e){ toast(n); } }
 function toBot(){ try { tg.openTelegramLink("https://t.me/"+BOT); tg.close(); } catch(e){ location.href = "https://t.me/"+BOT; } }
 
+["input","change"].forEach(ev => document.addEventListener(ev, e => { const f = e.target.closest && e.target.closest(".f.err"); if (f) f.classList.remove("err"); }));
 start();
 </script>
 </body>
