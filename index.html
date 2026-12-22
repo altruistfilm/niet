@@ -131,7 +131,9 @@ p.mu,.mu{color:var(--mu);font-size:14px;line-height:1.45}
 const API = "https://njabukpsugzuokderwyn.supabase.co/functions/v1/niet-api";
 const CHAT_API = "https://njabukpsugzuokderwyn.supabase.co/functions/v1/niet-chat";
 const BOT = "tanyshuu_niet_bot";
-const PAY_PHONE = "+996 550 034 455";              // MBank / O!Деньги
+const PAY_PHONE = "+996 220 666 090";              // MBank
+const PAY_LINK = "https://pay.payqr.kg/qr/#00020101021132440012c2c.mbank.kg01020210129962206660901302125204999953034175908Nurlan%20O6304afff";
+const PAY_QR = `<svg role="img" aria-label="MBank QR" style="width:220px;height:220px;display:block;margin:12px auto;border-radius:14px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h45v45H0z"/><path stroke="#000000" d="M2 2.5h7m3 0h2m1 0h1m1 0h4m3 0h1m2 0h2m1 0h2m4 0h7M2 3.5h1m5 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m1 0h4m2 0h1m1 0h1m1 0h2m1 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h1m3 0h3m4 0h2m5 0h1m3 0h1m3 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m5 0h1m2 0h1m1 0h2m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m4 0h1m3 0h3m1 0h2m5 0h1m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m3 0h5m2 0h1m1 0h3m6 0h1m1 0h1m3 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h1m5 0h2m4 0h1m1 0h3m1 0h1m3 0h3M2 10.5h1m5 0h1m1 0h2m1 0h3m1 0h1m1 0h2m3 0h1m1 0h3m2 0h1m2 0h3m2 0h3M2 11.5h3m1 0h1m3 0h1m1 0h1m1 0h3m1 0h1m1 0h6m3 0h1m2 0h2m1 0h1m2 0h1m2 0h1M5 12.5h5m1 0h2m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m1 0h1m2 0h1m1 0h2m1 0h2m3 0h1M2 13.5h2m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m3 0h2m2 0h2m2 0h1m3 0h8M2 14.5h1m1 0h5m1 0h2m5 0h1m1 0h1m1 0h2m6 0h2m3 0h1m1 0h3m3 0h1M2 15.5h1m1 0h4m4 0h2m1 0h2m1 0h1m3 0h1m1 0h1m1 0h2m2 0h5m2 0h2m3 0h1M2 16.5h2m1 0h2m1 0h1m5 0h8m2 0h1m2 0h1m4 0h1m2 0h1m1 0h1m3 0h2M3 17.5h1m3 0h1m1 0h3m1 0h2m3 0h1m1 0h2m4 0h1m2 0h1m2 0h2m1 0h1m2 0h1m1 0h1M2 18.5h2m1 0h1m1 0h2m2 0h2m1 0h1m1 0h3m2 0h4m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h3M2 19.5h1m4 0h1m4 0h3m2 0h1m1 0h1m4 0h5m4 0h1m1 0h5M3 20.5h1m1 0h4m1 0h2m1 0h3m2 0h1m2 0h5m4 0h3m1 0h1m2 0h2m1 0h3M2 21.5h1m1 0h1m4 0h1m2 0h2m2 0h2m1 0h4m1 0h1m1 0h2m4 0h1m2 0h1m2 0h2M2 22.5h2m1 0h6m4 0h2m6 0h1m4 0h3m1 0h1m5 0h4M2 23.5h1m8 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1M2 24.5h2m1 0h1m2 0h3m1 0h3m1 0h6m2 0h1m4 0h2m1 0h1m2 0h1m1 0h1m1 0h2M2 25.5h1m1 0h4m2 0h4m4 0h1m5 0h3m1 0h2m4 0h1m3 0h2m1 0h1M2 26.5h5m1 0h5m3 0h5m3 0h1m1 0h1m2 0h1m3 0h3m1 0h3m1 0h1M2 27.5h1m1 0h1m2 0h1m1 0h5m1 0h2m4 0h2m2 0h6m2 0h1m5 0h1M2 28.5h2m1 0h1m1 0h3m3 0h2m1 0h1m3 0h1m1 0h1m3 0h2m1 0h1m1 0h2m1 0h1m3 0h1m2 0h1M3 29.5h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m2 0h1m2 0h2m2 0h1m3 0h1m4 0h4M3 30.5h3m1 0h5m1 0h2m2 0h1m2 0h1m1 0h3m1 0h1m3 0h1m1 0h2m1 0h1m3 0h3M2 31.5h2m1 0h1m3 0h1m2 0h3m2 0h1m6 0h1m2 0h2m2 0h1m1 0h3m5 0h2M2 32.5h2m2 0h1m1 0h1m1 0h1m2 0h1m6 0h2m4 0h1m1 0h2m1 0h5m1 0h3m1 0h2M2 33.5h1m2 0h1m3 0h3m2 0h5m5 0h2m1 0h2m2 0h4m1 0h1m1 0h2M2 34.5h1m1 0h3m1 0h1m1 0h3m3 0h1m1 0h3m4 0h2m2 0h3m2 0h5M10 35.5h1m1 0h3m1 0h1m3 0h1m2 0h2m3 0h2m1 0h1m2 0h1m3 0h1m1 0h3M2 36.5h7m2 0h1m1 0h3m1 0h1m2 0h2m2 0h1m1 0h1m4 0h1m1 0h2m1 0h1m1 0h3M2 37.5h1m5 0h1m3 0h1m1 0h4m3 0h3m2 0h1m1 0h1m1 0h3m1 0h1m3 0h2M2 38.5h1m1 0h3m1 0h1m2 0h3m1 0h3m1 0h3m1 0h1m2 0h3m2 0h1m2 0h5m2 0h2M2 39.5h1m1 0h3m1 0h1m2 0h4m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h3m3 0h1m3 0h1M2 40.5h1m1 0h3m1 0h1m2 0h1m2 0h2m1 0h1m4 0h1m1 0h1m5 0h1m1 0h1m2 0h7M2 41.5h1m5 0h1m2 0h1m1 0h5m3 0h2m2 0h2m3 0h1m4 0h2m1 0h1m1 0h1m1 0h1M2 42.5h7m1 0h1m3 0h1m2 0h1m2 0h3m1 0h1m2 0h2m2 0h3m1 0h1m1 0h4"/></svg>`;
 const PLANS = [[1,150],[5,600],[10,990]];          // [ачкыч, сом] — сервердеги менен бирдей
 
 /* ========= ТИЗМЕЛЕР (код = тизмедеги орду) ========= */
@@ -674,15 +676,19 @@ async function pay(){
   app(`<button class="back" onclick="main('profile')">← ${L("Профилге","В профиль")}</button>
   <h2>${L("Төлөм","Оплата")} #${esc(r.id)}</h2>
   <div class="card">
-    <div class="step">1</div><p>${L(`MBank же O!Деньги аркылуу <b>${esc(r.amount)} сом</b> которуңуз:`,`Переведите <b>${esc(r.amount)} сом</b> через MBank или O!Деньги:`)}</p>
+    <div class="step">1</div><p>${L(`MBank номерине же QR аркылуу <b>${esc(r.amount)} сом</b> которуңуз. Алуучу: Нурлан О.`,`Переведите <b>${esc(r.amount)} сом</b> на номер MBank или по QR. Получатель: Нурлан О.`)}</p>
     <div style="font-size:24px;font-weight:800;margin:10px 0;letter-spacing:.5px">${PAY_PHONE}</div>
     <button class="btn ghost" onclick="copyPhone()">📋 ${L("Номерди көчүрүү","Скопировать номер")}</button>
+    ${PAY_QR}
+    <button class="btn line" onclick="openPay()">🏦 ${L("Банк тиркемесин ачуу","Открыть приложение банка")}</button>
+    <p class="mu" style="margin-top:10px">${L("Ушул QR ботко да сүрөт болуп барат: сактап алып, каалаган банк тиркемесинин QR сканеринен «галереядан» тандаңыз.","Этот QR также придёт в бот картинкой: сохраните её и выберите «из галереи» в QR-сканере любого банка.")}</p>
   </div>
   <div class="card">
     <div class="step">2</div><p>${L("Чектин скриншотун ботко жибериңиз. Админ текшергенде ачкычтар өзү кошулат.","Отправьте скриншот чека в бот. После проверки админом ключи начислятся автоматически.")}</p><br>
     <button class="btn" onclick="toBot()">✈️ ${L("Ботко чек жиберүү","Отправить чек в бот")}</button>
   </div>`);
 }
+function openPay(){ try { tg.openLink(PAY_LINK); } catch(e){ window.open(PAY_LINK, "_blank"); } }
 function copyPhone(){ const n = PAY_PHONE.replace(/\s/g,""); try { navigator.clipboard.writeText(n).then(()=>toast(L("Көчүрүлдү","Скопировано"))).catch(()=>toast(n)); } catch(e){ toast(n); } }
 function toBot(){ try { tg.openTelegramLink("https://t.me/"+BOT); tg.close(); } catch(e){ location.href = "https://t.me/"+BOT; } }
 
