@@ -98,6 +98,29 @@ p.mu,.mu{color:var(--mu);font-size:14px;line-height:1.45}
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .keys{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:7px 11px;font-weight:800;font-size:14px}
 .back{border:0;background:none;font-size:15px;font-weight:700;color:var(--ac);margin-bottom:12px}
+.bell{position:relative;border:1px solid var(--ln);background:#fff;border-radius:12px;padding:6px 9px;font-size:16px}
+.dot{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--no);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;padding:0 4px}
+.tabs button i{position:relative}.tabs .dot{right:-12px;top:-4px}
+.tap{width:100%;border:0;text-align:left;color:var(--tx);font:inherit;cursor:pointer;display:flex;gap:12px;align-items:center}
+.tap.new{box-shadow:0 0 0 2px var(--ac2)}
+.tap .g{flex:1;min-width:0}.tap .g div{overflow:hidden;text-overflow:ellipsis}
+.one{white-space:nowrap}
+.tm{font-size:12px;color:var(--mu);flex:none}
+.cw{position:fixed;inset:0;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);z-index:10}
+.ch{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border-bottom:1px solid var(--ln)}
+.ch button{border:0;background:none;font-size:24px;min-width:44px;min-height:44px;color:var(--ac)}
+.ch .av{width:42px;height:42px;border-radius:14px;font-size:18px;flex-basis:42px}
+.ms{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:80%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;align-self:flex-start;border-bottom-left-radius:6px}
+.b.me{background:var(--ac);color:#fff;align-self:flex-end;border-radius:18px;border-bottom-right-radius:6px}
+.b small{display:block;font-size:11px;opacity:.7;text-align:right;margin-top:2px}
+.b a{color:inherit;font-weight:700}
+.sys{align-self:center;text-align:center;background:#EFE9FD;color:#4b2c9a;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.45;max-width:92%}
+.cf{background:#fff;border-top:1px solid var(--ln);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.cf .in{display:flex;gap:8px;align-items:flex-end}
+.cf textarea{flex:1;border:1.5px solid var(--ln);border-radius:18px;padding:11px 14px;font:inherit;resize:none;max-height:120px;outline:none;color:var(--tx);background:#fff}
+.cf .snd{border:0;width:46px;height:46px;border-radius:50%;background:var(--ac);color:#fff;font-size:20px;flex:none}
+.modal .btn+.btn{margin-top:10px}
 .step{font-size:13px;font-weight:700;color:var(--ac);margin-bottom:6px}
 </style>
 </head>
@@ -106,6 +129,7 @@ p.mu,.mu{color:var(--mu);font-size:14px;line-height:1.45}
 <script>
 /* ========= ЖӨНДӨӨЛӨР ========= */
 const API = "https://njabukpsugzuokderwyn.supabase.co/functions/v1/niet-api";
+const CHAT_API = "https://njabukpsugzuokderwyn.supabase.co/functions/v1/niet-chat";
 const BOT = "tanyshuu_niet_bot";
 const PAY_PHONE = "+996 550 034 455";              // MBank / O!Деньги
 const PLANS = [[1,150],[5,600],[10,990]];          // [ачкыч, сом] — сервердеги менен бирдей
@@ -137,9 +161,10 @@ const haptic = t => { try { tg?.HapticFeedback?.impactOccurred(t || "light"); } 
 function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
 function modal(h){ const d=document.createElement("div"); d.className="modal"; d.innerHTML=`<div class="box">${h}</div>`; d.onclick=e=>{ if(e.target===d||e.target.dataset.close!==undefined) d.remove(); }; document.body.appendChild(d); return d; }
 
-async function call(action, extra = {}) {
+const cc = (action, extra) => call(action, extra, CHAT_API);
+async function call(action, extra = {}, url = API) {
   try {
-    const r = await fetch(API, { method:"POST", headers:{ "content-type":"application/json" },
+    const r = await fetch(url, { method:"POST", headers:{ "content-type":"application/json" },
       body: JSON.stringify({ initData: tg?.initData || "", lang, action, ...extra }) });
     return await r.json();
   } catch(e) { return { error:"net" }; }
@@ -149,6 +174,10 @@ const ERR = {
   phone:["Телефон: +996 жана 9 сан","Телефон: +996 и 9 цифр"], age:["Жаш 18–80 болушу керек","Возраст 18–80"],
   name:["Атыңызды жазыңыз","Укажите имя"], photo_big:["Сүрөт өтө чоң","Фото слишком большое"],
   no_keys:["Ачкыч калган жок — Премиумдан алыңыз","Нет ключей — купите в Премиум"], not_mutual:["Адегенде өз ара жактыруу керек","Нужна взаимная симпатия"],
+  chat_ended:["Бул таанышуу аяктаган","Это знакомство завершено"], gone:["Бул адамдын анкетасы азыр жеткиликсиз","Анкета этого человека сейчас недоступна"],
+  wait_reply:["Жооп келгиче 3 билдирүүдөн ашык жазууга болбойт","До ответа можно отправить не больше 3 сообщений"],
+  contact_early:["Номер жана шилтемелер 10 билдирүүдөн кийин ачылат","Номера и ссылки доступны после 10 сообщений"],
+  long:["Билдирүү өтө узун","Сообщение слишком длинное"], empty:["Билдирүү жазыңыз","Напишите сообщение"], target:["Анкета табылган жок","Анкета не найдена"],
   banned:["Аккаунт бөгөттөлгөн","Аккаунт заблокирован"], not_approved:["Анкетаңыз текшерилүүдө","Анкета на проверке"]
 };
 const errText = e => (ERR[e] ? L(...ERR[e]) : L("Ката кетти, кайра аракет кылыңыз","Ошибка, попробуйте снова"));
@@ -164,7 +193,8 @@ async function start(){
   const r = await call("me");
   if (r.error) { rerender = start; return app(`<div class="empty"><div class="e">⚠️</div><h2>${errText(r.error)}</h2><p class="mu">${L("Эгер жаңы эле ачсаңыз, бир аздан кийин кайра аракет кылыңыз.","Если только что открыли — попробуйте чуть позже.")}</p><br><button class="btn" onclick="start()">${L("Кайра","Повторить")}</button></div>`); }
   me = r.profile;
-  if (me) { if (me.lang) lang = me.lang; main("feed"); } else welcome();
+  if (me) { if (me.lang) lang = me.lang; const c = parseInt(new URLSearchParams(location.search).get("chat"), 10);
+    if (c) { tab = "chats"; openChat(c); } else main("feed"); badges(); setInterval(badges, 30000); } else welcome();
 }
 function noTelegram(){
   rerender = noTelegram;
@@ -220,7 +250,7 @@ function showForm(){
   rerender = () => { saveFormState(); showForm(); };
   app(`<button class="back" onclick="${edit?"main('profile')":"oath()"}">← ${L("Артка","Назад")}</button>
   ${edit?"":`<div class="step">2 / 2</div>`}<h2>${edit?L("Анкетаны өзгөртүү","Изменить анкету"):L("Анкета","Анкета")}</h2>
-  <p class="mu" style="margin-bottom:14px">${L("Телефонуңуз эч кимге көрүнбөйт — өз ара жактырып, байланыш ачылганда гана.","Телефон никому не виден — только при взаимной симпатии и открытии контакта.")}</p>
+  <p class="mu" style="margin-bottom:14px">${L("Телефонуңуз эч кимге көрүнбөйт. Чатта аны жөнөтүү-жөнөтпөөнү өзүңүз чечесиз.","Телефон никому не виден. В чате вы сами решаете, отправить его или нет.")}</p>
   <div class="card">
     <div class="f"><label>${L("Атыңыз","Имя")}</label><input id="f_name" maxlength="40" value="${esc(d.name)}"></div>
     <div class="row"><div class="f"><label>${L("Жашыңыз","Возраст")}</label><input id="f_age" type="number" inputmode="numeric" value="${esc(d.age)}"></div>
@@ -305,10 +335,10 @@ async function saveForm(){
 }
 
 /* ========= НЕГИЗГИ ========= */
-function tabs(){ const t=[["feed","🔍",L("Анкеталар","Анкеты")],["likes","💜",L("Жакканы","Симпатии")],["profile","👤",L("Профиль","Профиль")]];
-  return `<nav class="tabs">${t.map(([k,i,n])=>`<button class="${tab===k?"on":""}" onclick="main('${k}')"><i>${i}</i>${n}</button>`).join("")}</nav>`; }
-function topBar(title){ return `<div class="top"><h2 style="margin:0">${title}</h2><div style="display:flex;gap:8px;align-items:center">${me?.gender==="m"?`<span class="keys" onclick="premium()">🔑 ${me.keys||0}</span>`:""}${langSwitch()}</div></div>`; }
-function main(t){ tab = t; ({feed:showFeed, likes:showLikes, profile:showProfile})[t](); }
+function tabs(){ const t=[["feed","🔍",L("Анкеталар","Анкеты")],["likes","💜",L("Жакканы","Симпатии")],["chats","💬",L("Чаттар","Чаты")],["profile","👤",L("Профиль","Профиль")]];
+  return `<nav class="tabs">${t.map(([k,i,n])=>`<button class="${tab===k?"on":""}" onclick="main('${k}')"><i>${i}${k==="chats"?dot("chats"):""}</i>${n}</button>`).join("")}</nav>`; }
+function topBar(title){ return `<div class="top"><h2 style="margin:0">${title}</h2><div style="display:flex;gap:8px;align-items:center">${me?.gender==="m"?`<span class="keys" onclick="premium()">🔑 ${me.keys||0}</span>`:""}<button class="bell" onclick="showNotifs()" aria-label="${L("Билдирүүлөр","Уведомления")}">🔔${dot("notifs")}</button>${langSwitch()}</div></div>`; }
+function main(t){ stopChat(); tab = t; ({chats:showChats, feed:showFeed, likes:showLikes, profile:showProfile})[t](); }
 
 function statusBlock(st){
   if (st==="pending") return `<div class="empty"><div class="e">⏳</div><h2>${L("Анкетаңыз текшерилүүдө","Анкета на проверке")}</h2><p class="mu">${L("Админ бекиткенде ботко билдирүү келет. Адатта бир нече саат.","Когда админ одобрит, придёт сообщение в бот. Обычно несколько часов.")}</p></div>`;
@@ -376,7 +406,7 @@ async function swipe(liked){
   const r = await call("swipe", { to:p.tg_id, liked });
   busy = false;
   if (r.error) return toast(errText(r.error));
-  if (r.match) modal(`<div style="font-size:56px">💞</div><h2>${L("Маша Аллах!","Ма шаа Аллах!")}</h2><p class="mu">${L(`Сиз жана ${esc(p.name)} бири-бириңизди жактырдыңыздар. Эми сүрөт сурап, байланышты ача аласыз.`,`Вы и ${esc(p.name)} понравились друг другу. Теперь можно попросить фото и открыть контакт.`)}</p><br><button class="btn" data-close onclick="main('likes')">${L("Жакканыма өтүү","Перейти в симпатии")}</button><br><button class="btn line" data-close>${L("Уланта берүү","Продолжить")}</button>`);
+  if (r.match) modal(`<div style="font-size:56px">💞</div><h2>${L("Маша Аллах!","Ма шаа Аллах!")}</h2><p class="mu">${L(`Сиз жана ${esc(p.name)} бири-бириңизди жактырдыңыздар. Эми жазыша аласыздар.`,`Вы и ${esc(p.name)} понравились друг другу. Теперь можно начать переписку.`)}</p><br><button class="btn" data-close onclick="startChat(${p.tg_id})">${chatBtn()}</button><br><button class="btn line" data-close>${L("Уланта берүү","Продолжить")}</button>`);
 }
 async function undo(){
   if (!lastSwiped || busy) return; busy = true;
@@ -391,13 +421,14 @@ let likes = [];
 async function showLikes(){
   rerender = drawLikes;
   app(topBar(L("Жакканы","Симпатии")) + `<div class="spin"></div>` + tabs());
-  const r = await call("likes");
-  likes = r.items || [];
+  const [r, c] = await Promise.all([call("likes"), cc("chats")]);
+  const by = Object.fromEntries((c.items||[]).map(x=>[x.other,x]));
+  likes = (r.items || []).map(p => ({ ...p, chat: by[p.tg_id] || null }));
   drawLikes();
 }
 function drawLikes(){
   if (tab!=="likes") return;
-  if (!likes.length) return app(topBar(L("Жакканы","Симпатии")) + `<div class="empty"><div class="e">💜</div><h2>${L("Азырынча бош","Пока пусто")}</h2><p class="mu">${L("Анкеталарда 💜 баскан адамдарыңыз ушул жерде чыгат. Өз ара жактырсаңыз — сүрөт сурап, байланыш ача аласыз.","Здесь будут те, кому вы поставили 💜. При взаимной симпатии можно попросить фото и открыть контакт.")}</p></div>` + tabs());
+  if (!likes.length) return app(topBar(L("Жакканы","Симпатии")) + `<div class="empty"><div class="e">💜</div><h2>${L("Азырынча бош","Пока пусто")}</h2><p class="mu">${L("Анкеталарда 💜 баскан адамдарыңыз ушул жерде чыгат. Өз ара жактырсаңыз, жазыша аласыз.","Здесь будут те, кому вы поставили 💜. При взаимной симпатии можно начать переписку.")}</p></div>` + tabs());
   const mutual = likes.filter(x=>x.mutual), wait = likes.filter(x=>!x.mutual);
   const row = p => {
     const ini = esc((p.name||"?").trim()[0]||"?").toUpperCase();
@@ -409,7 +440,8 @@ function drawLikes(){
         else if (p.req==="yes") btns += `<button onclick="seePhoto(${p.tg_id})">📷 ${L("Сүрөттү көрүү","Смотреть фото")}</button>`;
         else btns += `<span class="badge b-no">📷 ${L("Азырынча жок","Пока нет")}</span>`;
       }
-      btns += `<button class="pr" onclick="openContact(${p.tg_id})">📞 ${p.opened?L("Байланыш","Контакт"):(me?.gender==="m"?L("Байланышты ачуу · 🔑1","Открыть контакт · 🔑1"):L("Байланышты ачуу","Открыть контакт"))}</button>`;
+      btns += p.chat?.status==="ended" ? `<span class="badge b-no">🤝 ${L("Аяктаган","Завершено")}</span>`
+        : `<button class="pr" onclick="${p.chat && !p.chat.locked ? `openChat(${p.chat.id})` : `startChat(${p.tg_id})`}">${p.chat && !p.chat.locked ? "💬 "+L("Чатты ачуу","Открыть чат") : chatBtn()}</button>`;
     }
     return `<div class="card"><div class="li"><div class="av">${ini}</div><div style="flex:1"><div class="nm">${esc(p.name)}, ${esc(p.age)}</div><div class="mu">📍 ${esc(lst("city")[p.city]??"")}</div></div>
       ${p.mutual?`<span class="badge b-ok">💞 ${L("Өз ара","Взаимно")}</span>`:`<span class="badge b-wait">⏳</span>`}</div>
@@ -430,21 +462,178 @@ async function seePhoto(id){
   if (r.error || !r.url) return toast(errText(r.error));
   modal(`<img src="${esc(r.url)}" alt=""><p class="mu">${L("Бул сүрөт сизге гана ачылды. Аманатты сактаңыз.","Фото открыто только вам. Сохраняйте аманат.")}</p><br><button class="btn" data-close>OK</button>`);
 }
-async function openContact(id){
-  const p = likes.find(x=>x.tg_id===id);
-  if (p && !p.opened && me?.gender==="m" && (me.keys||0) < 1) return premium();
-  if (p && !p.opened && me?.gender==="m" && !confirm(L("Байланышты ачууга 1 ачкыч кетет. Макулсузбу?","На открытие контакта уйдёт 1 ключ. Продолжить?"))) return;
-  const r = await call("open_contact", { to:id });
-  if (r.error==="no_keys") return premium();
+/* ---- Билдирүүлөр ---- */
+let bdg = { notifs:0, chats:0 }, chat = null, poll = null, sending = false;
+const FREE_MSGS = 10;
+const dot = k => bdg[k] ? `<span class="dot">${bdg[k]>9?"9+":bdg[k]}</span>` : "";
+const chatBtn = () => "💬 " + (me?.gender==="m" ? L("Чат ачуу · 🔑1","Начать чат · 🔑1") : L("Чат ачуу","Начать чат"));
+async function badges(){
+  if (document.hidden) return;
+  const r = await cc("badges"); if (r.error) return;
+  bdg = r;
+  const b = $(".bell"); if (b) b.innerHTML = "🔔" + dot("notifs");
+  const c = document.querySelectorAll(".tabs button")[2]; if (c) c.querySelector("i").innerHTML = "💬" + dot("chats");
+}
+function ago(t){
+  const m = Math.max(0, Math.floor((Date.now() - new Date(t)) / 60000));
+  if (m < 1) return L("азыр","сейчас");
+  if (m < 60) return m + " " + L("мүн","мин");
+  if (m < 1440) return Math.floor(m/60) + " " + L("саат","ч");
+  return Math.floor(m/1440) + " " + L("күн","дн");
+}
+function ask(title, text, yes, fn){
+  const d = modal(`<h2>${title}</h2><p class="mu">${text}</p><br><button class="btn" id="ay">${yes}</button><button class="btn line" data-close>${L("Жок","Отмена")}</button>`);
+  d.querySelector("#ay").onclick = () => { d.remove(); fn(); };
+}
+let notifs = [];
+async function showNotifs(){
+  stopChat(); tab = "notifs"; rerender = drawNotifs;
+  app(`<div class="spin"></div>` + tabs());
+  const r = await cc("notifs"); if (tab !== "notifs") return;
+  if (r.error) return app(`<div class="empty"><p>${errText(r.error)}</p></div>` + tabs());
+  notifs = r.items; bdg.notifs = 0; drawNotifs();
+}
+function drawNotifs(){
+  const T = n => { const a = `<b>${esc(n.name)}</b>`; return ({
+    like:["💜", L(`${a} сизди жактырды`,`${a}: вам поставили симпатию`)],
+    match:["💞", L(`Өз ара жактыруу: ${a}. Экөөңүздөр тең таанышууну каалайсыздар.`,`Взаимная симпатия: ${a}. Вы оба хотите познакомиться.`)],
+    photo_ask:["📷", L(`${a} сүрөтүңүздү көрүүнү сурады. Жоопту ботто бериңиз.`,`${a}: просьба посмотреть ваше фото. Ответьте в боте.`)],
+    photo_yes:["📷", L(`${a} сүрөтүн сизге ачты`,`${a}: фото открыто для вас`)],
+    photo_no:["📷", L(`${a} азырынча сүрөтүн көрсөтпөйт`,`${a}: фото пока не показывают`)],
+    chat_end:["🤝", L(`${a} таанышууну аяктады`,`${a}: знакомство завершено`)],
+    refund:["🔑", L(`1 ачкыч кайтарылды (${a} менен чат)`,`Возвращён 1 ключ (чат: ${a})`)] })[n.kind]; };
+  app(`<div class="top"><button class="back" style="margin:0" onclick="main('feed')">← ${L("Артка","Назад")}</button>${langSwitch()}</div><h2 style="margin-bottom:14px">${L("Билдирүүлөр","Уведомления")}</h2>` +
+    (notifs.length ? notifs.map((n,i)=>{ const [ic,tx]=T(n); return `<button class="card tap ${n.new?"new":""}" onclick="goNotif(${i})"><span style="font-size:26px">${ic}</span><span class="g">${tx}</span><span class="tm">${ago(n.at)}</span></button>`; }).join("")
+      : `<div class="empty"><div class="e">🔔</div><h2>${L("Азырынча бош","Пока пусто")}</h2></div>`) + tabs());
+}
+function goNotif(i){
+  const n = notifs[i];
+  if (n.kind==="like") return feedFirst(n.from);
+  if (n.kind==="photo_ask") return toBot();
+  if (n.kind==="refund") return main("profile");
+  if (n.chat) return openChat(n.chat);
+  main("likes");
+}
+async function feedFirst(id){
+  tab = "feed"; await showFeed();
+  const j = feed.findIndex(p=>p.tg_id===id);
+  if (j > 0) { feed.unshift(feed.splice(j,1)[0]); drawFeed(); }
+}
+
+/* ---- Чаттар ---- */
+let chats = [];
+async function showChats(){
+  rerender = drawChats;
+  app(topBar(L("Чаттар","Чаты")) + `<div class="spin"></div>` + tabs());
+  const r = await cc("chats"); if (tab !== "chats" || chat) return;
+  if (r.error) return app(topBar(L("Чаттар","Чаты")) + `<div class="empty"><p>${errText(r.error)}</p></div>` + tabs());
+  chats = r.items; bdg.chats = chats.filter(c=>c.status==="active" && c.unread).length; drawChats();
+}
+function drawChats(){
+  if (tab !== "chats" || chat) return;
+  app(topBar(L("Чаттар","Чаты")) + (chats.length ? chats.map(c=>{
+    const last = c.status==="ended" ? L("Таанышуу аяктаган","Знакомство завершено")
+      : c.locked ? "🔒 "+L("Сизге жазды. Окуу үчүн чатты ачыңыз","Вам написали. Откройте чат, чтобы прочитать")
+      : c.last ? (c.mine ? L("Сиз: ","Вы: ") : "") + c.last : L("Биринчи болуп салам жазыңыз","Напишите салам первым");
+    return `<button class="card tap" style="${c.status==="ended"?"opacity:.6":""}" onclick="openChat(${c.id})"><span class="av">${esc((c.name||"?").trim()[0]||"?").toUpperCase()}</span>
+      <span class="g"><div class="nm" style="font-weight:800">${esc(c.name)}, ${esc(c.age)}</div><div class="mu one">${esc(last)}</div></span>
+      <span class="tm">${ago(c.last_at)}${c.unread && c.status==="active"?` <span class="badge" style="background:var(--ac);color:#fff">${c.unread}</span>`:""}</span></button>`; }).join("")
+    : `<div class="empty"><div class="e">💬</div><h2>${L("Азырынча чат жок","Чатов пока нет")}</h2><p class="mu">${L("Өз ара жактырган адамыңыз менен чатты «Жакканы» бөлүмүнөн ачасыз.","Чат можно начать в разделе «Симпатии» при взаимной симпатии.")}</p><br><button class="btn ghost" onclick="main('likes')">${L("Жакканыма өтүү","Перейти в симпатии")}</button></div>`) + tabs());
+}
+function startChat(id){
+  const go = async () => {
+    const r = await cc("open", { to:id });
+    if (r.error==="no_keys") return premium();
+    if (r.error) return toast(errText(r.error));
+    if (me) me.keys = r.keys;
+    haptic("medium"); openChat(r.id);
+  };
+  if (me?.gender !== "m") return go();
+  if ((me.keys||0) < 1) return premium();
+  ask(L("Чатты ачасызбы?","Начать чат?"), L("1 ачкыч кетет. Таанышуу 10 билдирүүгө жетпей аяктаса, ачкыч кайтат.","Спишется 1 ключ. Если знакомство завершится раньше 10 сообщений, ключ вернётся."), chatBtn(), go);
+}
+function stopChat(){ clearInterval(poll); poll = null; chat = null; }
+async function openChat(id){
+  stopChat(); tab = "chats"; app(`<div class="spin"></div>`);
+  const r = await cc("get", { chat:id });
+  if (r.error) { toast(errText(r.error)); return main("chats"); }
+  chat = r; drawChat(); badges();
+  poll = setInterval(pullChat, 4000);
+}
+let pulling = false;
+async function pullChat(){
+  if (!chat || document.hidden || pulling) return; pulling = true;
+  const id = chat.id, after = chat.messages.length ? chat.messages[chat.messages.length-1].id : 0;
+  const r = await cc("get", { chat:id, after }); pulling = false;
+  if (r.error || !chat || chat.id !== id) return;
+  const fresh = r.messages.filter(m => !chat.messages.some(x=>x.id===m.id));
+  const redo = r.status !== chat.status || r.locked !== chat.locked, seen = r.read_to !== chat.read_to;
+  chat = { ...r, messages: [...chat.messages, ...fresh].sort((a,b)=>a.id-b.id) };
+  if (redo) drawChat(); else if (fresh.length || seen) drawMsgs();
+}
+function drawChat(){
+  rerender = drawChat;
+  const o = chat.other, was = $("#ct")?.value || "";
+  let foot;
+  if (chat.status==="ended") foot = `<p class="mu" style="text-align:center">🤝 ${L("Таанышуу аяктаган","Знакомство завершено")}${chat.refunded && me?.gender==="m" ? ". "+L("Ачкыч кайтарылды","Ключ возвращён") : ""}</p>`;
+  else if (chat.locked) foot = `<button class="btn" onclick="startChat(${o.tg_id})">${chatBtn()}</button>`;
+  else foot = `<div class="in"><textarea id="ct" rows="1" maxlength="1000" placeholder="${L("Билдирүү…","Сообщение…")}" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(was)}</textarea><button class="snd" onclick="sendMsg()" aria-label="${L("Жөнөтүү","Отправить")}">➤</button></div>`;
+  app(`<div class="cw"><div class="ch"><button onclick="main('chats')" aria-label="${L("Артка","Назад")}">←</button><div class="av">${esc((o.name||"?").trim()[0]||"?").toUpperCase()}</div>
+    <div style="flex:1;min-width:0"><div style="font-weight:800">${esc(o.name)}, ${esc(o.age)}</div><div class="mu">📍 ${esc(lst("city")[o.city]??"")}</div></div>
+    <button onclick="chatMenu()" aria-label="${L("Меню","Меню")}">⋮</button></div><div class="ms" id="ms"></div><div class="cf">${foot}</div></div>`);
+  drawMsgs();
+}
+function drawMsgs(){
+  const el = $("#ms"); if (!el || !chat) return;
+  const intro = chat.locked ? L(`${esc(chat.other.name)} сизге жазды. Окуп, жооп берүү үчүн чатты ачыңыз.`,`${esc(chat.other.name)}: вам написали. Откройте чат, чтобы прочитать и ответить.`)
+    : L("Экөөңүздөр тең таанышууну каалайсыздар. Салам айтып, ниетиңизди жазыңыз. Маанилүү суроолорду дароо бериңиз.","Вы оба хотите познакомиться. Поздоровайтесь и напишите о своём намерении. Важные вопросы задавайте сразу.")
+      + (me?.gender==="m" ? "<br>🔑 "+L("10 билдирүүгө жетпей аяктаса, ачкыч кайтат.","Если завершить раньше 10 сообщений, ключ вернётся.") : "");
+  el.innerHTML = `<div class="sys">${intro}</div>` + chat.messages.map(m=>{
+    let t = esc(m.body);
+    if (m.kind==="contact") { const [ph,un] = m.body.split(" @"); const d = ph.replace(/\D/g,"");
+      t = `📞 <a href="tel:${esc(ph)}">${esc(ph)}</a><br><a href="https://wa.me/${d}" target="_blank">WhatsApp</a>${un?` · <a href="https://t.me/${esc(un)}" target="_blank">@${esc(un)}</a>`:""}`; }
+    const h = new Date(m.at).toTimeString().slice(0,5);
+    return `<div class="b ${m.mine?"me":""}">${t}<small>${h}${m.mine?(m.id<=(chat.read_to||0)?" ✓✓":" ✓"):""}</small></div>`; }).join("");
+  el.scrollTop = el.scrollHeight;
+}
+async function sendMsg(kind = "send"){
+  const el = $("#ct"), text = (el?.value || "").trim();
+  if (sending || !chat || (kind==="send" && !text)) return; sending = true;
+  const id = chat.id, r = await cc(kind, { chat:id, text }); sending = false;
+  if (r.error) { toast(errText(r.error)); if (r.error==="chat_ended") pullChat(); return; }
+  if (kind==="send" && el) { el.value = ""; el.style.height = "auto"; }
+  haptic(); pullChat();
+}
+function chatMenu(){
+  const o = chat.other, on = chat.status==="active" && !chat.locked, left = FREE_MSGS - chat.count;
+  modal(`<h2>${esc(o.name)}</h2><br>
+    ${on && o.has_photo?`<button class="btn ghost" data-close onclick="chatPhoto(${o.tg_id})">📷 ${L("Сүрөт","Фото")}</button>`:""}
+    ${on?`<button class="btn ghost" ${left>0?"disabled":""} data-close onclick="shareContact()">📞 ${left>0?L(`Номерим: дагы ${left} билдирүүдөн кийин`,`Мой номер: ещё ${left} сообщ.`):L("Номеримди жөнөтүү","Отправить мой номер")}</button>`:""}
+    ${chat.status==="active"?`<button class="btn line" data-close onclick="endChat()">🤝 ${L("Таанышууну аяктоо","Завершить знакомство")}</button>`:""}
+    <button class="btn line" style="color:var(--no)" data-close onclick="reportChat()">🚩 ${L("Даттануу","Пожаловаться")}</button>
+    <button class="btn line" data-close>${L("Жабуу","Закрыть")}</button>`);
+}
+async function chatPhoto(id){
+  const r = await call("ask_photo", { to:id });
   if (r.error) return toast(errText(r.error));
-  if (r.keys!==undefined && me) me.keys = r.keys;
-  if (p) p.opened = true;
-  drawLikes();
-  const box = $("#c"+id);
-  if (box) box.innerHTML = `<div class="contact">📞 <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>
-    · <a href="https://wa.me/${esc(String(r.phone).replace(/\D/g,""))}">WhatsApp</a>
-    ${r.username?`<br>✈️ <a href="https://t.me/${esc(r.username)}">@${esc(r.username)}</a>`:""}
-    <br><span class="mu">${L("Адеп менен жазыңыз. Үй-бүлөсү (вали) аркылуу таанышуу — сүннөт.","Пишите с адабом. Знакомство через семью (вали) — сунна.")}</span></div>`;
+  if (r.status==="yes") return seePhoto(id);
+  toast(r.status==="no" ? L("Азырынча сүрөтүн көрсөтпөйт","Фото пока не показывают") : L("Сурам жөнөтүлдү 🤲","Запрос отправлен 🤲"));
+}
+function shareContact(){ ask(L("Номериңизди жөнөтөсүзбү?","Отправить ваш номер?"), L("Телефонуңуз жана Telegram атыңыз бул адамга көрүнөт. Кайра алуу мүмкүн эмес.","Этот человек увидит ваш телефон и Telegram. Отменить нельзя."), L("Жөнөтүү","Отправить"), ()=>sendMsg("contact")); }
+function endChat(){
+  const back = me?.gender==="m" && chat.paid && chat.count < FREE_MSGS;
+  ask(L("Таанышууну аяктайсызбы?","Завершить знакомство?"), L("Чат жабылат, кайра ачылбайт.","Чат закроется навсегда.") + (back ? " "+L("1 ачкыч кайтат.","1 ключ вернётся.") : ""), L("Аяктоо","Завершить"), ()=>finish("end"));
+}
+function reportChat(){
+  const d = modal(`<h2>🚩 ${L("Даттануу","Жалоба")}</h2><p class="mu">${L("Админге акыркы 15 билдирүү көрүнөт, чат жабылат.","Админ увидит последние 15 сообщений, чат закроется.")}</p><br><div class="f"><textarea id="rp" maxlength="300" placeholder="${L("Эмне болду?","Что случилось?")}"></textarea></div><button class="btn" id="rb">${L("Жөнөтүү","Отправить")}</button><button class="btn line" data-close>${L("Жок","Отмена")}</button>`);
+  d.querySelector("#rb").onclick = () => { const t = d.querySelector("#rp").value; d.remove(); finish("report", t); };
+}
+async function finish(action, text){
+  const r = await cc(action, { chat:chat.id, text });
+  if (r.error) return toast(errText(r.error));
+  if (me && r.keys !== undefined) me.keys = r.keys;
+  toast(action==="report" ? L("Админге жөнөтүлдү","Отправлено админу") : r.refunded && me?.gender==="m" ? L("Аяктады. 1 ачкыч кайтты 🔑","Завершено. 1 ключ вернулся 🔑") : L("Таанышуу аяктады","Знакомство завершено"));
+  main("chats");
 }
 
 /* ---- Профиль ---- */
@@ -462,8 +651,8 @@ async function showProfile(){
     <div class="sect" style="margin-top:0">${L("Сүрөтүм","Моё фото")}</div>
     <div class="seg"><button class="${me.photo_vis!==1?"on":""}" onclick="setPv(0)">${L("Уруксат менен көрсөтөм","Показывать по разрешению")}</button><button class="${me.photo_vis===1?"on":""}" onclick="setPv(1)">${L("Такыр көрсөтпөйм","Не показывать")}</button></div>
   </div>
-  ${me.gender==="m"?`<div class="card"><div class="li" style="margin:0"><div class="av" style="background:linear-gradient(135deg,#E6C35C,#C9A227)">🔑</div><div style="flex:1"><div class="nm">${L("Ачкычтар","Ключи")}: ${me.keys||0}</div><div class="mu">${L("1 ачкыч = 1 байланыш ачуу","1 ключ = 1 открытый контакт")}</div></div></div><br><button class="btn" onclick="premium()">${L("Ачкыч алуу","Купить ключи")}</button></div>`:
-  `<div class="card"><div class="nm">🌸 ${L("Айымдар үчүн баары бекер","Для сестёр всё бесплатно")}</div><p class="mu">${L("Байланыш ачуу сиз үчүн акысыз.","Открытие контактов для вас бесплатно.")}</p></div>`}
+  ${me.gender==="m"?`<div class="card"><div class="li" style="margin:0"><div class="av" style="background:linear-gradient(135deg,#E6C35C,#C9A227)">🔑</div><div style="flex:1"><div class="nm">${L("Ачкычтар","Ключи")}: ${me.keys||0}</div><div class="mu">${L("1 ачкыч = 1 чат. Анкета көрүү бекер","1 ключ = 1 чат. Анкеты бесплатно")}</div></div></div><br><button class="btn" onclick="premium()">${L("Ачкыч алуу","Купить ключи")}</button></div>`:
+  `<div class="card"><div class="nm">🌸 ${L("Айымдар үчүн баары бекер","Для сестёр всё бесплатно")}</div><p class="mu">${L("Чат сиз үчүн акысыз.","Чат для вас бесплатный.")}</p></div>`}
   <button class="btn line" onclick="draft={};showForm()">✏️ ${L("Анкетаны өзгөртүү","Изменить анкету")}</button><br>
   <a class="btn ghost" href="https://t.me/${BOT}">💬 ${L("Админге жазуу / бот","Написать админу / бот")}</a>` + tabs());
 }
@@ -471,10 +660,10 @@ async function setPv(v){ const r = await call("set_pv", { pv:v }); if (r.error) 
 
 /* ---- Премиум ---- */
 function premium(){
-  rerender = premium; tab = "profile";
+  stopChat(); rerender = premium; tab = "profile";
   app(`<button class="back" onclick="main('profile')">← ${L("Артка","Назад")}</button>
   <h2>🔑 ${L("Премиум ачкычтар","Премиум-ключи")}</h2>
-  <p class="mu" style="margin-bottom:16px">${L("Өз ара жактырган адамдын телефонун жана Telegram'ын ачуу үчүн 1 ачкыч керек.","Чтобы открыть телефон и Telegram при взаимной симпатии, нужен 1 ключ.")}</p>
+  <p class="mu" style="margin-bottom:16px">${L("Өз ара жактырган адам менен чат ачуу үчүн 1 ачкыч керек. Таанышуу 10 билдирүүгө жетпей аяктаса, ачкыч кайтат.","Чтобы начать чат при взаимной симпатии, нужен 1 ключ. Если знакомство завершится раньше 10 сообщений, ключ вернётся.")}</p>
   ${PLANS.map(([k,s],i)=>`<button class="plan ${plan===i?"on":""}" onclick="plan=${i};premium()"><div><b>${k} ${L("ачкыч","ключ")}</b><div class="mu">${Math.round(s/k)} ${L("сом / 1 ачкыч","сом / 1 ключ")}</div></div><div class="pr">${s} ${L("сом","сом")}</div></button>`).join("")}
   <br><button class="btn" id="pb" onclick="pay()">${L("Төлөө","Оплатить")}</button>`);
 }
