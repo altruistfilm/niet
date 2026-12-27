@@ -299,8 +299,8 @@ function showForm(){
   </div>
   <div class="card">
     <div class="f"><label>${L("Кызыкчылыктар (8ге чейин)","Интересы (до 8)")}</label><div class="chips">${lst("ints").map((t,i)=>`<button class="chip ${d.ints.includes(i)?"on":""}" onclick="toggleInt(${i})">${t}</button>`).join("")}</div></div>
-    <div class="f"><label>${L("Өзүм жөнүндө","О себе")}</label><textarea id="f_about" maxlength="500">${esc(d.about)}</textarea></div>
-    <div class="f"><label>${L("Кандай жар издейм","Кого ищу")}</label><textarea id="f_seek" maxlength="500">${esc(d.seek)}</textarea></div>
+    <div class="f"><label>${L("Өзүм жөнүндө","О себе")}</label><textarea id="f_about" maxlength="500" placeholder="${esc(L("Мисалы: тынч мүнөздүүмүн, өз ишим бар. Үй-бүлөдө сый-урматты баалайм.","Например: спокойный характер, есть своя работа. В семье ценю уважение."))}">${esc(d.about)}</textarea></div>
+    <div class="f"><label>${L("Кандай жар издейм","Кого ищу")}</label><textarea id="f_seek" maxlength="500" placeholder="${esc(L("Мисалы: намазын окуган, жумшак мүнөздүү, үй-бүлөнү баалаган жар.","Например: читает намаз, мягкий характер, ценит семью."))}">${esc(d.seek)}</textarea></div>
   </div>
   <div class="card">
     <div class="f"><label>${L("Сүрөт (милдеттүү эмес)","Фото (необязательно)")}</label>
@@ -329,7 +329,16 @@ function pickPhoto(inp){
   img.onerror = () => toast(L("Сүрөт ачылган жок","Не удалось открыть фото"));
   img.src = url;
 }
-async function saveForm(){
+// Эки жери бош болсо, сылык эскертет, бирок тоспойт
+function askAbout(keys){
+  const names = keys.map(k => k==="about" ? L("«Өзүм жөнүндө»","«О себе»") : L("«Кандай жар издейм»","«Кого ищу»")).join(L(" жана "," и "));
+  const d = modal(`<div style="font-size:44px">✍️</div><h2>${L("Дагы 2–3 сүйлөм жазасызбы?","Добавите 2–3 предложения?")}</h2>
+    <p class="mu">${names} ${L("бош же өтө кыска. Сүрөт жашыруун болгондуктан, адамдар ушуну окуп чечет. Жазсаңыз, жооп алуу мүмкүнчүлүгү жогору болот.","не заполнено или слишком коротко. Фото скрыто, поэтому люди решают по этому тексту. С ним шансов на ответ больше.")}</p><br>
+    <button class="btn" id="ab_y">${L("Азыр жазам","Напишу сейчас")}</button><button class="btn line" id="ab_n">${L("Ушундай эле жөнөтүү","Отправить так")}</button>`);
+  d.querySelector("#ab_y").onclick = () => { d.remove(); const el = $("#f_"+keys[0]); el.scrollIntoView({ block:"center" }); el.focus(); };
+  d.querySelector("#ab_n").onclick = () => { d.remove(); saveForm(true); };
+}
+async function saveForm(skip = false){
   saveFormState();
   const d = draft.form, gender = me ? me.gender : draft.gender;
   document.querySelectorAll(".f.err").forEach(el => el.classList.remove("err"));
@@ -354,6 +363,8 @@ async function saveForm(){
     haptic("heavy");
     return toast(L("Толтуруңуз: ","Заполните: ") + checks.map(c=>c[2]).join(", "));
   }
+  const short = ["about","seek"].filter(k => String(d[k]||"").trim().length < 15);
+  if (short.length && !skip) return askAbout(short);
   const b = $("#sv"); b.disabled = true; b.textContent = L("Жөнөтүлүүдө…","Отправка…");
   const r = await call("save", { p:{ ...d, gender, phone }, photo: d.photo || undefined });
   if (r.error) { b.disabled=false; b.textContent=L("Кайра жөнөтүү","Отправить снова"); return toast(errText(r.error)); }
