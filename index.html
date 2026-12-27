@@ -44,7 +44,8 @@ p.mu,.mu{color:var(--mu);font-size:14px;line-height:1.45}
 .f.err input,.f.err select,.f.err .phone{border-color:var(--no)!important;background:#FFF5F5}
 .phone{display:flex;align-items:center;border:1.5px solid var(--ln);border-radius:14px;background:#fff;overflow:hidden}
 .phone span{padding:0 4px 0 14px;font-weight:700}
-.phone input{border:0!important}
+.phone input{border:0!important;flex:1;min-width:0}
+.phone select{border:0!important;font-weight:700;width:104px;flex:0 0 104px;border-radius:0;padding:14px 24px 14px 12px;-webkit-appearance:none;appearance:none;background:#F4F0FE url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237C3AED' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 9px center}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--ln);background:#fff;border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600;color:var(--tx)}
 .chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
@@ -173,7 +174,7 @@ async function call(action, extra = {}, url = API) {
 }
 const ERR = {
   net:["Интернет байланышы жок","Нет интернета"], auth:["Telegram аркылуу кайра ачыңыз","Откройте заново через Telegram"],
-  phone:["Телефон: +996 жана 9 сан","Телефон: +996 и 9 цифр"], age:["Жаш 18–80 болушу керек","Возраст 18–80"],
+  phone:["Телефон номерин текшериңиз","Проверьте номер телефона"], age:["Жаш 18–80 болушу керек","Возраст 18–80"],
   name:["Атыңызды жазыңыз","Укажите имя"], photo_big:["Сүрөт өтө чоң","Фото слишком большое"],
   no_keys:["Ачкыч калган жок — Премиумдан алыңыз","Нет ключей — купите в Премиум"], not_mutual:["Адегенде өз ара жактыруу керек","Нужна взаимная симпатия"],
   chat_ended:["Бул таанышуу аяктаган","Это знакомство завершено"], gone:["Бул адамдын анкетасы азыр жеткиликсиз","Анкета этого человека сейчас недоступна"],
@@ -239,13 +240,29 @@ function oath(){
 function oathCheck(){ $("#ob").disabled = [...document.querySelectorAll(".oc")].some(c=>!c.checked); }
 
 /* ========= 3. АНКЕТА ========= */
+// Телефон коддору: [код, желек + аты (ky), (ru)]. Акыркысы — тизмеде жок өлкөлөр (номер коду менен толук жазылат)
+const PH = [["996","🇰🇬 Кыргызстан","🇰🇬 Кыргызстан"],["7","🇷🇺🇰🇿 Россия, Казакстан","🇷🇺🇰🇿 Россия, Казахстан"],["998","🇺🇿 Өзбекстан","🇺🇿 Узбекистан"],["992","🇹🇯 Тажикстан","🇹🇯 Таджикистан"],["90","🇹🇷 Түркия","🇹🇷 Турция"],["966","🇸🇦 Сауд Арабия","🇸🇦 Саудовская Аравия"],["971","🇦🇪 БАЭ","🇦🇪 ОАЭ"],["974","🇶🇦 Катар","🇶🇦 Катар"],["965","🇰🇼 Кувейт","🇰🇼 Кувейт"],["20","🇪🇬 Египет","🇪🇬 Египет"],["82","🇰🇷 Түштүк Корея","🇰🇷 Южная Корея"],["49","🇩🇪 Германия","🇩🇪 Германия"],["44","🇬🇧 Улуу Британия","🇬🇧 Великобритания"],["1","🇺🇸 АКШ, Канада","🇺🇸 США, Канада"],["","🌍 Башка өлкө","🌍 Другая страна"]];
+const PH_LEN = { "996":[9,9], "7":[10,10], "998":[9,9], "992":[9,9], "90":[10,10], "966":[9,9], "971":[9,9], "974":[8,8], "965":[8,8], "1":[10,10] };
+function phSplit(full){ const x = String(full||"").replace(/\D/g,""); if(!x) return ["996",""]; const c = PH.map(r=>r[0]).filter(c=>c && x.startsWith(c)).sort((a,b)=>b.length-a.length)[0] || ""; return [c, x.slice(c.length)]; }
+// Кайтарат: "+79261234567" же ката болсо ""
+function phFull(cc, raw){
+  let x = String(raw||"").replace(/\D/g,"");
+  const [lo,hi] = PH_LEN[cc] || (cc ? [7,12] : [8,15]);
+  if (cc && x.startsWith("00"+cc)) x = x.slice(2+cc.length);
+  else if (cc && x.length > hi && x.startsWith(cc)) x = x.slice(cc.length);
+  if (cc === "7" && x.length === 11 && x[0] === "8") x = x.slice(1);
+  x = x.replace(/^0+/,"");
+  return x.length >= lo && x.length <= hi && cc.length + x.length <= 15 ? "+"+cc+x : "";
+}
+const phHint = cc => cc==="996" ? "700123456" : cc==="7" ? "9261234567" : cc==="" ? L("коду менен: 33612345678","с кодом: 33612345678") : L("номер","номер");
+function phCc(sel){ $("#f_phone").placeholder = phHint(sel.value); }
 function opts(k, v, ph){ return (ph?`<option value="" ${v===undefined||v===null||v===""?"selected":""} disabled>${ph}</option>`:"") + lst(k).map((t,i)=>`<option value="${i}" ${String(v)===String(i)?"selected":""}>${esc(t)}</option>`).join(""); }
 function showForm(){
   const edit = !!me;
   const p = edit ? me : {};
   const d = draft.form || (draft.form = {
     name:p.name||"", age:p.age||"", city:p.city??"", height:p.height||"", weight:p.weight||"",
-    phone:(p.phone||"").replace(/^\+996/,""), edu:p.edu??"", job:p.job||"", status:p.marital??"", kids:p.kids??"",
+    cc:phSplit(p.phone)[0], phone:phSplit(p.phone)[1], edu:p.edu??"", job:p.job||"", status:p.marital??"", kids:p.kids??"",
     nikah:p.nikah_count??0, cover:p.cover??"", namaz:p.namaz??"", ints:[...(p.interests||[])], about:p.about||"", seek:p.seek||"", photo:null
   });
   const gender = edit ? me.gender : draft.gender;
@@ -259,7 +276,7 @@ function showForm(){
     <div class="f"><label>${L("Шаар","Город")}</label><select id="f_city">${opts("city",d.city,L("Тандаңыз","Выберите"))}</select></div></div>
     <div class="row"><div class="f"><label>${L("Бою, см","Рост, см")}</label><input id="f_height" type="number" inputmode="numeric" value="${esc(d.height)}"></div>
     <div class="f"><label>${L("Салмагы, кг","Вес, кг")}</label><input id="f_weight" type="number" inputmode="numeric" value="${esc(d.weight)}"></div></div>
-    <div class="f"><label>${L("Телефон (WhatsApp)","Телефон (WhatsApp)")}</label><div class="phone"><span>+996</span><input id="f_phone" inputmode="numeric" maxlength="9" placeholder="700123456" value="${esc(d.phone)}"></div></div>
+    <div class="f"><label>${L("Телефон (WhatsApp)","Телефон (WhatsApp)")}</label><div class="phone"><select id="f_cc" aria-label="${L("Өлкөнүн коду","Код страны")}" onchange="phCc(this)">${PH.map(r=>`<option value="${r[0]}" ${r[0]===d.cc?"selected":""}>${r[0]?"+"+r[0]:"+"} ${L(r[1],r[2])}</option>`).join("")}</select><input id="f_phone" type="tel" inputmode="tel" maxlength="20" placeholder="${phHint(d.cc)}" value="${esc(d.phone)}"></div></div>
   </div>
   <div class="card">
     <div class="f"><label>${L("Билими","Образование")}</label><select id="f_edu">${opts("edu",d.edu,L("Тандаңыз","Выберите"))}</select></div>
@@ -287,7 +304,7 @@ function showForm(){
 }
 function saveFormState(){
   const d = draft.form; if(!d) return;
-  for (const k of ["name","age","city","height","weight","phone","edu","job","status","kids","nikah","cover","namaz","about","seek"]) { const el=$("#f_"+k); if(el) d[k]=el.value; }
+  for (const k of ["name","age","city","height","weight","cc","phone","edu","job","status","kids","nikah","cover","namaz","about","seek"]) { const el=$("#f_"+k); if(el) d[k]=el.value; }
 }
 function toggleInt(i){ saveFormState(); const a=draft.form.ints; const j=a.indexOf(i); if(j>=0) a.splice(j,1); else if(a.length<8) a.push(i); else toast(L("8ден ашпайт","Не больше 8")); showForm(); }
 function pickPhoto(inp){
@@ -306,14 +323,14 @@ async function saveForm(){
   saveFormState();
   const d = draft.form, gender = me ? me.gender : draft.gender;
   document.querySelectorAll(".f.err").forEach(el => el.classList.remove("err"));
-  const digits = String(d.phone).replace(/\D/g,"");
+  const phone = phFull(d.cc, d.phone);
   const age = parseInt(d.age, 10);
   const empty = v => v===""||v===undefined||v===null||String(v).trim()==="";
   const checks = [
     ["name",   empty(d.name),                          L("Атыңыз","Имя")],
     ["age",    !(age>=18 && age<=80),                  L("Жашыңыз (18–80)","Возраст (18–80)")],
     ["city",   empty(d.city),                          L("Шаар","Город")],
-    ["phone",  digits.length!==9,                      L("Телефон (9 сан)","Телефон (9 цифр)")],
+    ["phone",  !phone,                                L("Телефон номери туура эмес","Телефон (проверьте номер)")],
     ["edu",    empty(d.edu),                           L("Билими","Образование")],
     ["status", empty(d.status),                        L("Үй-бүлөлүк абалы","Семейное положение")],
     ["kids",   empty(d.kids),                          L("Балдары","Дети")],
@@ -328,7 +345,7 @@ async function saveForm(){
     return toast(L("Толтуруңуз: ","Заполните: ") + checks.map(c=>c[2]).join(", "));
   }
   const b = $("#sv"); b.disabled = true; b.textContent = L("Жөнөтүлүүдө…","Отправка…");
-  const r = await call("save", { p:{ ...d, gender, phone:"+996"+digits }, photo: d.photo || undefined });
+  const r = await call("save", { p:{ ...d, gender, phone }, photo: d.photo || undefined });
   if (r.error) { b.disabled=false; b.textContent=L("Кайра жөнөтүү","Отправить снова"); return toast(errText(r.error)); }
   haptic("medium"); draft = {};
   const m = await call("me"); me = m.profile || me;
