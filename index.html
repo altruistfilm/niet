@@ -118,6 +118,10 @@ p.mu,.mu{color:var(--mu);font-size:14px;line-height:1.45}
 .b a{color:inherit;font-weight:700}
 .sys{align-self:center;text-align:center;background:#EFE9FD;color:#4b2c9a;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.45;max-width:92%}
 .cf{background:#fff;border-top:1px solid var(--ln);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.wl{display:block;width:100%;border:0;border-radius:14px;padding:11px;margin-bottom:9px;font:inherit;font-size:14px;font-weight:700;background:#FFF6DA;color:#6b520c}
+.find{display:flex;gap:8px;margin-bottom:12px}
+.find input{flex:1;min-width:0;border:1.5px solid var(--ln);border-radius:14px;padding:11px 14px;font-size:16px;font-family:inherit;background:#fff;color:var(--tx);outline:none}
+.find button{border:0;border-radius:14px;padding:0 16px;font:inherit;font-weight:700;font-size:15px;background:#EFE9FD;color:var(--ac)}
 .cf .in{display:flex;gap:8px;align-items:flex-end}
 .cf textarea{flex:1;border:1.5px solid var(--ln);border-radius:18px;padding:11px 14px;font:inherit;resize:none;max-height:120px;outline:none;color:var(--tx);background:#fff}
 .cf .snd{border:0;width:46px;height:46px;border-radius:50%;background:var(--ac);color:#fff;font-size:20px;flex:none}
@@ -179,7 +183,13 @@ const ERR = {
   no_keys:["Ачкыч калган жок — Премиумдан алыңыз","Нет ключей — купите в Премиум"], not_mutual:["Адегенде өз ара жактыруу керек","Нужна взаимная симпатия"],
   chat_ended:["Бул таанышуу аяктаган","Это знакомство завершено"], gone:["Бул адамдын анкетасы азыр жеткиликсиз","Анкета этого человека сейчас недоступна"],
   wait_reply:["Жооп келгиче 3 билдирүүдөн ашык жазууга болбойт","До ответа можно отправить не больше 3 сообщений"],
-  contact_early:["Номер жана шилтемелер 10 билдирүүдөн кийин ачылат","Номера и ссылки доступны после 10 сообщений"],
+  contact_early:["Билдирүүгө номер жана шилтеме жазылбайт. Байланыш валий аркылуу гана","Номера и ссылки в сообщениях запрещены. Связь только через вали"],
+  expired:["7 күн бүттү. Мындан ары валий аркылуу","7 дней прошли. Дальше через вали"], rules:["Адегенде эрежелерге макул болуңуз","Сначала примите правила"],
+  wali:["Сүрөт жана номер валий кошулгандан кийин гана ачылат","Фото и номер доступны только после добавления вали"],
+  wali_early:["Адегенде экөөңүздөр тең жазышып, таанышыңыздар","Сначала познакомьтесь: оба должны написать"], wali_done:["Валий мурда эле кошулган","Вали уже добавлен"],
+  wali_ok:["Валийиңиздин уруксатын алыңыз","Нужно согласие вали"], wali_name:["Валийдин атын жана ким болорун жазыңыз","Укажите имя вали и кем он приходится"], wali_self:["Бул сиздин өз номериңиз. Валийдин номерин жазыңыз","Это ваш номер. Укажите номер вали"],
+  no_number:["Мындай номерлүү анкета жок же алынган","Анкеты с таким номером нет или она убрана"], same_gender:["Бул анкета сиз үчүн эмес","Эта анкета не для вас"], already:["Сиз бул анкетаны мурда жактыргансыз. «Жакканы» бөлүмүн караңыз","Вы уже отметили эту анкету. Смотрите «Симпатии»"],
+  no_photo:["Сүрөтү жок же көрсөтүлбөйт","Фото нет или оно скрыто"], forbidden:["Уруксат берилген эмес","Нет разрешения"],
   long:["Билдирүү өтө узун","Сообщение слишком длинное"], empty:["Билдирүү жазыңыз","Напишите сообщение"], target:["Анкета табылган жок","Анкета не найдена"],
   banned:["Аккаунт бөгөттөлгөн","Аккаунт заблокирован"], not_approved:["Анкетаңыз текшерилүүдө","Анкета на проверке"]
 };
@@ -269,7 +279,7 @@ function showForm(){
   rerender = () => { saveFormState(); showForm(); };
   app(`<button class="back" onclick="${edit?"main('profile')":"oath()"}">← ${L("Артка","Назад")}</button>
   ${edit?"":`<div class="step">2 / 2</div>`}<h2>${edit?L("Анкетаны өзгөртүү","Изменить анкету"):L("Анкета","Анкета")}</h2>
-  <p class="mu" style="margin-bottom:14px">${L("Телефонуңуз эч кимге көрүнбөйт. Чатта аны жөнөтүү-жөнөтпөөнү өзүңүз чечесиз.","Телефон никому не виден. В чате вы сами решаете, отправить его или нет.")}</p>
+  <p class="mu" style="margin-bottom:14px">${L("Телефонуңузду админ гана көрөт. Айымдын номери жигитке берилбейт: байланыш валий аркылуу.","Ваш телефон видит только админ. Номер сестры брату не передаётся: связь через вали.")}</p>
   <div class="card">
     <div class="f"><label>${L("Атыңыз","Имя")}</label><input id="f_name" maxlength="40" value="${esc(d.name)}"></div>
     <div class="row"><div class="f"><label>${L("Жашыңыз","Возраст")}</label><input id="f_age" type="number" inputmode="numeric" value="${esc(d.age)}"></div>
@@ -296,7 +306,7 @@ function showForm(){
     <div class="f"><label>${L("Сүрөт (милдеттүү эмес)","Фото (необязательно)")}</label>
     <div class="photo-pick"><div class="ph" id="ph" style="${d.photo?`background-image:url(${d.photo})`:""}">${d.photo?"":"📷"}</div>
     <div><button class="btn ghost" style="padding:11px 14px" onclick="$('#file').click()">${L("Сүрөт тандоо","Выбрать фото")}</button>
-    <p class="mu" style="margin-top:8px">${L("Сүрөт ар дайым жашыруун. Өз ара жактыргандан кийин сиз уруксат берсеңиз гана көрүнөт.","Фото всегда скрыто. Видно только после взаимной симпатии и вашего разрешения.")}</p></div></div>
+    <p class="mu" style="margin-top:8px">${L("Сүрөт ар дайым жашыруун. Валий кошулгандан кийин, сиз уруксат берсеңиз гана көрүнөт.","Фото всегда скрыто. Видно только после добавления вали и вашего разрешения.")}</p></div></div>
     <input type="file" id="file" accept="image/*" hidden onchange="pickPhoto(this)"></div>
   </div>
   <button class="btn" id="sv" onclick="saveForm()">${edit?L("Сактоо","Сохранить"):L("Анкетаны жөнөтүү","Отправить анкету")}</button>
@@ -380,13 +390,22 @@ function drawFeed(){
   if (tab!=="feed") return;
   if (me && me.status!=="approved") return app(topBar(L("Анкеталар","Анкеты")) + statusBlock(me.status) + tabs());
   const p = feed[0];
-  if (!p) return app(topBar(L("Анкеталар","Анкеты")) + `<div class="empty"><div class="e">🌙</div><h2>${L("Азырынча жаңы анкета жок","Пока новых анкет нет")}</h2><p class="mu">${L("Кийинчерээк кайра кириңиз — жаңылары кошулуп турат.","Загляните позже — появляются новые.")}</p><br><button class="btn ghost" onclick="showFeed()">${L("Жаңылоо","Обновить")}</button></div>` + tabs());
-  app(topBar(L("Анкеталар","Анкеты")) + profileCard(p) + `
+  if (!p) return app(topBar(L("Анкеталар","Анкеты")) + findBar() + `<div class="empty"><div class="e">🌙</div><h2>${L("Азырынча жаңы анкета жок","Пока новых анкет нет")}</h2><p class="mu">${L("Кийинчерээк кайра кириңиз — жаңылары кошулуп турат.","Загляните позже — появляются новые.")}</p><br><button class="btn ghost" onclick="showFeed()">${L("Жаңылоо","Обновить")}</button></div>` + tabs());
+  app(topBar(L("Анкеталар","Анкеты")) + findBar() + profileCard(p) + `
   <div class="actions">
     <button onclick="swipe(false)" aria-label="skip">✕</button>
     <button class="sm" onclick="undo()" ${lastSwiped?"":"disabled style='opacity:.35'"} aria-label="undo">↩</button>
     <button class="like" onclick="swipe(true)" aria-label="like">💜</button>
   </div>` + tabs());
+}
+// Инстаграм же каналдан келгендер анкетаны номери менен табат
+function findBar(){ return `<form class="find" onsubmit="findNo(event)"><input id="fn" inputmode="numeric" maxlength="7" placeholder="${L("Анкета № (мисалы, 8)","Анкета № (например, 8)")}" aria-label="${L("Анкета номери","Номер анкеты")}"><button>${L("Табуу","Найти")}</button></form>`; }
+async function findNo(e){
+  e.preventDefault();
+  const no = $("#fn").value.replace(/\D/g,""); if (!no) return;
+  const r = await call("find", { no }); if (tab!=="feed") return;
+  if (r.error) return toast(errText(r.error));
+  feed = [r.item, ...feed.filter(p=>p.tg_id!==r.item.tg_id)]; lastSwiped = null; drawFeed();
 }
 function infoTags(p){
   const t = [];
@@ -406,11 +425,11 @@ function profileCard(p, photoUrl){
     <div class="pimg" ${photoUrl?`style="background:url('${esc(photoUrl)}') center/cover"`:""}>
       ${photoUrl?"":`<div class="ini">${ini}</div>`}
       ${p.liked_me?`<div class="lk">💜 ${L("Сизди жактырды","Вам симпатизирует")}</div>`:""}
-      ${!photoUrl?`<div class="lock">${p.has_photo?"🔒 "+L("Сүрөт уруксат менен ачылат","Фото по разрешению"):"🌙 "+L("Сүрөт жок","Без фото")}</div>`:""}
+      ${!photoUrl?`<div class="lock">${p.has_photo?"🔒 "+L("Сүрөт валий кошулгандан кийин ачылат","Фото после добавления вали"):"🌙 "+L("Сүрөт жок","Без фото")}</div>`:""}
     </div>
     <div class="pbody">
       <div class="pname">${esc(p.name)}, <small>${esc(p.age)}</small></div>
-      <div class="pcity">📍 ${esc(lst("city")[p.city] ?? "")}</div>
+      <div class="pcity">📍 ${esc(lst("city")[p.city] ?? "")}${p.no?` · №${esc(p.no)}`:""}</div>
       ${infoTags(p)}
       ${(p.interests||[]).length?`<div class="sect">${L("Кызыкчылыктар","Интересы")}</div>${p.interests.map(i=>`<span class="tag">${esc(lst("ints")[i]||"")}</span>`).join("")}`:""}
       ${p.about?`<div class="sect">${L("Өзү жөнүндө","О себе")}</div><div class="ptext">${esc(p.about)}</div>`:""}
@@ -453,7 +472,7 @@ function drawLikes(){
     const ini = esc((p.name||"?").trim()[0]||"?").toUpperCase();
     let btns = "";
     if (p.mutual) {
-      if (p.has_photo) {
+      if (p.has_photo && p.chat?.wali && p.chat.status==="active") {
         if (!p.req) btns += `<button onclick="askPhoto(${p.tg_id})">📷 ${L("Сүрөт сурау","Попросить фото")}</button>`;
         else if (p.req==="pending") btns += `<span class="badge b-wait">📷 ${L("Жооп күтүлүүдө","Ждём ответа")}</span>`;
         else if (p.req==="yes") btns += `<button onclick="seePhoto(${p.tg_id})">📷 ${L("Сүрөттү көрүү","Смотреть фото")}</button>`;
@@ -552,6 +571,7 @@ function drawChats(){
   if (tab !== "chats" || chat) return;
   app(topBar(L("Чаттар","Чаты")) + (chats.length ? chats.map(c=>{
     const last = c.status==="ended" ? L("Таанышуу аяктаган","Знакомство завершено")
+      : c.expired && !c.locked ? "🕌 "+(c.wali ? L("7 күн бүттү. Мындан ары валий аркылуу","7 дней прошли. Дальше через вали") : L("7 күн бүттү. Валий кошулушу керек","7 дней прошли. Нужно добавить вали"))
       : c.locked ? "🔒 "+L("Сизге жазды. Окуу үчүн чатты ачыңыз","Вам написали. Откройте чат, чтобы прочитать")
       : c.last ? (c.mine ? L("Сиз: ","Вы: ") : "") + c.last : L("Биринчи болуп салам жазыңыз","Напишите салам первым");
     return `<button class="card tap" style="${c.status==="ended"?"opacity:.6":""}" onclick="openChat(${c.id})"><span class="av">${esc((c.name||"?").trim()[0]||"?").toUpperCase()}</span>
@@ -569,7 +589,52 @@ function startChat(id){
   };
   if (me?.gender !== "m") return go();
   if ((me.keys||0) < 1) return premium();
-  ask(L("Чатты ачасызбы?","Начать чат?"), L("1 ачкыч кетет. Таанышуу 10 билдирүүгө жетпей аяктаса, ачкыч кайтат.","Спишется 1 ключ. Если знакомство завершится раньше 10 сообщений, ключ вернётся."), chatBtn(), go);
+  ask(L("Чатты ачасызбы?","Начать чат?"), L("1 ачкыч кетет, чат 7 күн ачык болот.","Спишется 1 ключ, чат открыт 7 дней.")+"<br><br>"+refundText(), chatBtn(), go);
+}
+// Акы жана кайтаруу эрежелери: бир эле жерде жазылат
+const payText = () => L("Акы никах же кыз үчүн алынбайт. Ал программаны иштеп чыгууга, ботту кармап турууга жана коопсуздукка кеткен эмгек үчүн.","Плата берётся не за никах и не за девушку, а за разработку программы, поддержку бота и безопасность.");
+const refundText = () => `<b>${L("Ачкыч качан кайтат:","Когда ключ возвращается:")}</b><br>✅ ${L("Экинчи тарап 3 күн жооп бербесе, өзү кайтат","Нет ответа 3 дня: возвращается сам")}<br>✅ ${L("Таанышуу 10 билдирүүгө жетпей аяктаса, толук кайтат","Завершили раньше 10 сообщений: возвращается полностью")}<br>❌ ${L("10 билдирүүдөн кийин же валий кошулгандан кийин кайтпайт","После 10 сообщений или после добавления вали не возвращается")}`;
+const moneyText = () => `<b>${L("Акча качан кайтат:","Когда возвращаются деньги:")}</b><br>💳 ${L("Колдонулбаган ачкычтын акчасы төлөгөн күндөн тартып 14 күн ичинде кайтарылат","Деньги за неиспользованные ключи возвращаются в течение 14 дней со дня оплаты")}<br>🔑 ${L("Пакеттен бир бөлүгү колдонулса, ар бир колдонулган ачкыч 150 сомдон эсептелет, калганы кайтат. Мисалы, 600 сомдук 5 ачкычтын 1ин колдонсоңуз, 450 сом кайтат","Если часть пакета использована, каждый использованный ключ считается по 150 сом, остаток возвращается. Например, из 5 ключей за 600 сом использован 1: вернётся 450 сом")}<br>✍️ ${L("Кайтаруу үчүн жазыңыз:","Для возврата напишите:")} <b>${PAY_PHONE}</b> ${L("же Инстаграм","или Инстаграм")} <b>niet.nikah</b>`;
+const RULES = () => [
+  L("Үй-бүлө курууга керектүү сөздөрдү гана жазам","Пишу только о том, что важно для создания семьи"),
+  L("Ашыкча сезим билдирбейм, адептүү болом","Не выражаю лишних чувств, соблюдаю адаб"),
+  L("Сүрөт, аудио жана номер сурабайм, жөнөтпөйм. Байланыш валий аркылуу гана","Не прошу и не отправляю фото, аудио и номера. Связь только через вали"),
+  L("Чат 7 күн ачык. Андан кийин валий кошулат же таанышуу аяктайт","Чат открыт 7 дней. Потом добавляется вали или знакомство завершается")
+];
+function drawRules(){
+  app(`<button class="back" onclick="main('chats')">← ${L("Артка","Назад")}</button>
+  <h2>${L("Сүйлөшүүнүн эрежелери","Правила общения")}</h2>
+  <p class="mu">${L("Жазышуудан мурун экөөңүздөр тең макул болосуздар.","До начала переписки правила принимают обе стороны.")}</p>
+  <div class="card oath" style="margin-top:14px">${RULES().map(t=>`<label><input type="checkbox" class="oc" onchange="oathCheck()">${t}</label>`).join("")}</div>
+  <div class="hadith" style="text-align:center;font-weight:700">${L("Бул сүйлөшүүгө Аллах күбө","Аллах свидетель этой беседы")}</div>
+  <button class="btn" id="ob" disabled onclick="acceptRules()">${L("Макулмун","Принимаю")}</button><br>
+  <button class="btn line" onclick="endChat()">${L("Макул эмесмин, аяктоо","Не принимаю, завершить")}</button>`);
+}
+async function acceptRules(){
+  $("#ob").disabled = true;
+  const r = await cc("rules", { chat:chat.id });
+  if (r.error) { toast(errText(r.error)); return $("#ob") && ($("#ob").disabled = false); }
+  haptic("medium"); chat.rules = true; drawChat();
+}
+const daysLeft = () => { const h = (new Date(chat.expires_at) - Date.now()) / 36e5; return h <= 0 ? "" : h < 24 ? L(`${Math.ceil(h)} саат калды`,`осталось ${Math.ceil(h)} ч`) : L(`${Math.ceil(h/24)} күн калды`,`осталось дней: ${Math.ceil(h/24)}`); };
+function waliForm(){
+  if (!chat.both) return toast(errText("wali_early"));
+  const d = modal(`<h2>🤝 ${L("Валийди кошуу","Добавить вали")}</h2><p class="mu">${L("Жигитке сиздин эмес, валийиңиздин аты жана номери берилет. Кайра алуу мүмкүн эмес.","Брату передаются имя и номер вали, а не ваши. Отменить нельзя.")}</p><br>
+    <div class="f"><label>${L("Валийдин аты","Имя вали")}</label><input id="w_name" maxlength="40"></div>
+    <div class="f"><label>${L("Ким болот?","Кем приходится?")}</label><select id="w_rel">${[["","Тандаңыз","Выберите"],["atasy","Атасы","Отец"],["chong","Чоң атасы","Дедушка"],["aga","Агасы же иниси","Брат"],["taga","Атасынын бир тууганы","Дядя по отцу"],["other","Башка валий","Другой вали"]].map(x=>`<option value="${x[0]?x[1]:""}">${L(x[1],x[2])}</option>`).join("")}</select></div>
+    <div class="f"><label>${L("Валийдин телефону","Телефон вали")}</label><div class="phone"><select id="w_cc" aria-label="${L("Өлкөнүн коду","Код страны")}">${PH.map(r=>`<option value="${r[0]}">${r[0]?"+"+r[0]:"+"} ${L(r[1],r[2])}</option>`).join("")}</select><input id="w_ph" type="tel" inputmode="tel" maxlength="20" placeholder="700123456"></div></div>
+    <div class="oath"><label style="text-align:left"><input type="checkbox" id="w_ok">${L("Валийим билет жана номерин берүүгө уруксат берди","Вали знает и разрешил передать его номер")}</label></div><br>
+    <button class="btn" id="w_go">${L("Валийди кошуу","Добавить вали")}</button><button class="btn line" data-close>${L("Жок","Отмена")}</button>`);
+  d.querySelector("#w_go").onclick = async () => {
+    const v = k => d.querySelector("#w_"+k).value.trim(), phone = phFull(v("cc"), v("ph"));
+    if (!v("name") || !v("rel")) return toast(errText("wali_name"));
+    if (!phone) return toast(errText("phone"));
+    if (!d.querySelector("#w_ok").checked) return toast(errText("wali_ok"));
+    const b = d.querySelector("#w_go"); b.disabled = true;
+    const r = await cc("wali", { chat:chat.id, name:v("name"), rel:v("rel"), phone, ok:true });
+    if (r.error) { b.disabled = false; return toast(errText(r.error)); }
+    d.remove(); haptic("medium"); toast(L("Маша Аллах! Валий кошулду","Ма шаа Аллах! Вали добавлен")); pullChat();
+  };
 }
 function stopChat(){ clearInterval(poll); poll = null; chat = null; }
 async function openChat(id){
@@ -586,31 +651,37 @@ async function pullChat(){
   const r = await cc("get", { chat:id, after }); pulling = false;
   if (r.error || !chat || chat.id !== id) return;
   const fresh = r.messages.filter(m => !chat.messages.some(x=>x.id===m.id));
-  const redo = r.status !== chat.status || r.locked !== chat.locked, seen = r.read_to !== chat.read_to;
+  const redo = r.status !== chat.status || r.locked !== chat.locked || r.rules !== chat.rules || r.wali !== chat.wali || r.expired !== chat.expired || r.both !== chat.both, seen = r.read_to !== chat.read_to;
   chat = { ...r, messages: [...chat.messages, ...fresh].sort((a,b)=>a.id-b.id) };
+  if (chat.rules === false && !redo) return;
   if (redo) drawChat(); else if (fresh.length || seen) drawMsgs();
 }
 function drawChat(){
   rerender = drawChat;
+  if (chat.status==="active" && !chat.locked && chat.rules===false) return drawRules();
+  const wm = me?.gender === "w";
   const o = chat.other, was = $("#ct")?.value || "";
   let foot;
   if (chat.status==="ended") foot = `<p class="mu" style="text-align:center">🤝 ${L("Таанышуу аяктаган","Знакомство завершено")}${chat.refunded && me?.gender==="m" ? ". "+L("Ачкыч кайтарылды","Ключ возвращён") : ""}</p>`;
   else if (chat.locked) foot = `<button class="btn" onclick="startChat(${o.tg_id})">${chatBtn()}</button>`;
-  else foot = `<div class="in"><textarea id="ct" rows="1" maxlength="1000" placeholder="${L("Билдирүү…","Сообщение…")}" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(was)}</textarea><button class="snd" onclick="sendMsg()" aria-label="${L("Жөнөтүү","Отправить")}">➤</button></div>`;
+  else if (chat.expired) foot = chat.wali ? `<p class="mu" style="text-align:center">🕌 ${L("7 күн бүттү. Мындан ары валий аркылуу.","7 дней прошли. Дальше через вали.")}</p>`
+    : `<p class="mu" style="text-align:center;margin-bottom:10px">🕌 ${wm ? L("7 күн бүттү. Валийиңизди кошуңуз же таанышууну аяктаңыз.","7 дней прошли. Добавьте вали или завершите знакомство.") : L("7 күн бүттү. 3 күндө валий кошулбаса, чат жабылат.","7 дней прошли. Если за 3 дня вали не добавят, чат закроется.")}</p>${wm?`<button class="btn" onclick="waliForm()">🤝 ${L("Валийди кошуу","Добавить вали")}</button>`:""}<button class="btn line" style="margin-top:8px" onclick="endChat()">${L("Таанышууну аяктоо","Завершить знакомство")}</button>`;
+  else foot = `${wm && chat.both && chat.wali===false ? `<button class="wl" onclick="waliForm()">🤝 ${L("Ниет олуттуубу? Валийди кошуу","Намерение серьёзное? Добавить вали")}</button>` : ""}<div class="in"><textarea id="ct" rows="1" maxlength="1000" placeholder="${L("Билдирүү…","Сообщение…")}" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(was)}</textarea><button class="snd" onclick="sendMsg()" aria-label="${L("Жөнөтүү","Отправить")}">➤</button></div>`;
   app(`<div class="cw"><div class="ch"><button onclick="main('chats')" aria-label="${L("Артка","Назад")}">←</button><div class="av">${esc((o.name||"?").trim()[0]||"?").toUpperCase()}</div>
-    <div style="flex:1;min-width:0"><div style="font-weight:800">${esc(o.name)}, ${esc(o.age)}</div><div class="mu">📍 ${esc(lst("city")[o.city]??"")}</div></div>
+    <div style="flex:1;min-width:0"><div style="font-weight:800">${esc(o.name)}, ${esc(o.age)}</div><div class="mu">${chat.status==="active" && !chat.locked && chat.expires_at && !chat.expired ? "⏳ "+daysLeft() : "📍 "+esc(lst("city")[o.city]??"")}</div></div>
     <button onclick="chatMenu()" aria-label="${L("Меню","Меню")}">⋮</button></div><div class="ms" id="ms"></div><div class="cf">${foot}</div></div>`);
   drawMsgs();
 }
 function drawMsgs(){
   const el = $("#ms"); if (!el || !chat) return;
   const intro = chat.locked ? L(`${esc(chat.other.name)} сизге жазды. Окуп, жооп берүү үчүн чатты ачыңыз.`,`${esc(chat.other.name)}: вам написали. Откройте чат, чтобы прочитать и ответить.`)
-    : L("Экөөңүздөр тең таанышууну каалайсыздар. Салам айтып, ниетиңизди жазыңыз. Маанилүү суроолорду дароо бериңиз.","Вы оба хотите познакомиться. Поздоровайтесь и напишите о своём намерении. Важные вопросы задавайте сразу.")
-      + (me?.gender==="m" ? "<br>🔑 "+L("10 билдирүүгө жетпей аяктаса, ачкыч кайтат.","Если завершить раньше 10 сообщений, ключ вернётся.") : "");
+    : L("<b>Бул сүйлөшүүгө Аллах күбө.</b><br>Чат 7 күн ачык. Үй-бүлө курууга керектүү суроолорду гана бериңиз. Номер жана сүрөт валий кошулгандан кийин.","<b>Аллах свидетель этой беседы.</b><br>Чат открыт 7 дней. Задавайте только вопросы, важные для семьи. Номер и фото после добавления вали.");
   el.innerHTML = `<div class="sys">${intro}</div>` + chat.messages.map(m=>{
     let t = esc(m.body);
     if (m.kind==="contact") { const [ph,un] = m.body.split(" @"); const d = ph.replace(/\D/g,"");
       t = `📞 <a href="tel:${esc(ph)}">${esc(ph)}</a><br><a href="https://wa.me/${d}" target="_blank">WhatsApp</a>${un?` · <a href="https://t.me/${esc(un)}" target="_blank">@${esc(un)}</a>`:""}`; }
+    if (m.kind==="wali") { const [nm,ph=""] = m.body.split("\n");
+      t = `🤝 <b>${L("Валий","Вали")}: ${esc(nm)}</b><br>📞 <a href="tel:${esc(ph)}">${esc(ph)}</a><br><a href="https://wa.me/${ph.replace(/\D/g,"")}" target="_blank">WhatsApp</a>`; }
     const h = new Date(m.at).toTimeString().slice(0,5);
     return `<div class="b ${m.mine?"me":""}">${t}<small>${h}${m.mine?(m.id<=(chat.read_to||0)?" ✓✓":" ✓"):""}</small></div>`; }).join("");
   el.scrollTop = el.scrollHeight;
@@ -618,16 +689,18 @@ function drawMsgs(){
 async function sendMsg(kind = "send"){
   const el = $("#ct"), text = (el?.value || "").trim();
   if (sending || !chat || (kind==="send" && !text)) return; sending = true;
-  const id = chat.id, r = await cc(kind, { chat:id, text }); sending = false;
-  if (r.error) { toast(errText(r.error)); if (r.error==="chat_ended") pullChat(); return; }
+  const id = chat.id, r = await cc(kind, { chat:id, text, ...(chat.rules!==undefined ? { v:2 } : {}) }); sending = false;
+  if (r.error) { toast(errText(r.error)); if (["chat_ended","expired","rules"].includes(r.error)) pullChat(); return; }
   if (kind==="send" && el) { el.value = ""; el.style.height = "auto"; }
   haptic(); pullChat();
 }
 function chatMenu(){
-  const o = chat.other, on = chat.status==="active" && !chat.locked, left = FREE_MSGS - chat.count;
+  const o = chat.other, on = chat.status==="active" && !chat.locked && chat.rules!==false, wm = me?.gender==="w", w = chat.wali;
+  const lock = L("валий кошулгандан кийин","после добавления вали");
   modal(`<h2>${esc(o.name)}</h2><br>
-    ${on && o.has_photo?`<button class="btn ghost" data-close onclick="chatPhoto(${o.tg_id})">📷 ${L("Сүрөт","Фото")}</button>`:""}
-    ${on?`<button class="btn ghost" ${left>0?"disabled":""} data-close onclick="shareContact()">📞 ${left>0?L(`Номерим: дагы ${left} билдирүүдөн кийин`,`Мой номер: ещё ${left} сообщ.`):L("Номеримди жөнөтүү","Отправить мой номер")}</button>`:""}
+    ${on && wm && !w?`<button class="btn" data-close onclick="waliForm()">🤝 ${L("Валийди кошуу","Добавить вали")}</button><br>`:""}
+    ${on && o.has_photo?`<button class="btn ghost" ${w?"":"disabled"} data-close onclick="chatPhoto(${o.tg_id})">📷 ${L("Сүрөт","Фото")}${w?"":": "+lock}</button>`:""}
+    ${on && !wm && !chat.expired?`<button class="btn ghost" ${w?"":"disabled"} data-close onclick="shareContact()">📞 ${L("Номеримди жөнөтүү","Отправить мой номер")}${w?"":": "+lock}</button>`:""}
     ${chat.status==="active"?`<button class="btn line" data-close onclick="endChat()">🤝 ${L("Таанышууну аяктоо","Завершить знакомство")}</button>`:""}
     <button class="btn line" style="color:var(--no)" data-close onclick="reportChat()">🚩 ${L("Даттануу","Пожаловаться")}</button>
     <button class="btn line" data-close>${L("Жабуу","Закрыть")}</button>`);
@@ -638,9 +711,9 @@ async function chatPhoto(id){
   if (r.status==="yes") return seePhoto(id);
   toast(r.status==="no" ? L("Азырынча сүрөтүн көрсөтпөйт","Фото пока не показывают") : L("Сурам жөнөтүлдү 🤲","Запрос отправлен 🤲"));
 }
-function shareContact(){ ask(L("Номериңизди жөнөтөсүзбү?","Отправить ваш номер?"), L("Телефонуңуз жана Telegram атыңыз бул адамга көрүнөт. Кайра алуу мүмкүн эмес.","Этот человек увидит ваш телефон и Telegram. Отменить нельзя."), L("Жөнөтүү","Отправить"), ()=>sendMsg("contact")); }
+function shareContact(){ ask(L("Номериңизди жөнөтөсүзбү?","Отправить ваш номер?"), L("Телефонуңуз валийге берүү үчүн көрсөтүлөт. Кайра алуу мүмкүн эмес.","Ваш телефон будет показан для передачи вали. Отменить нельзя."), L("Жөнөтүү","Отправить"), ()=>sendMsg("contact")); }
 function endChat(){
-  const back = me?.gender==="m" && chat.paid && chat.count < FREE_MSGS;
+  const back = me?.gender==="m" && chat.paid && chat.count < FREE_MSGS && !chat.wali;
   ask(L("Таанышууну аяктайсызбы?","Завершить знакомство?"), L("Чат жабылат, кайра ачылбайт.","Чат закроется навсегда.") + (back ? " "+L("1 ачкыч кайтат.","1 ключ вернётся.") : ""), L("Аяктоо","Завершить"), ()=>finish("end"));
 }
 function reportChat(){
@@ -682,9 +755,10 @@ function premium(){
   stopChat(); rerender = premium; tab = "profile";
   app(`<button class="back" onclick="main('profile')">← ${L("Артка","Назад")}</button>
   <h2>🔑 ${L("Премиум ачкычтар","Премиум-ключи")}</h2>
-  <p class="mu" style="margin-bottom:16px">${L("Өз ара жактырган адам менен чат ачуу үчүн 1 ачкыч керек. Таанышуу 10 билдирүүгө жетпей аяктаса, ачкыч кайтат.","Чтобы начать чат при взаимной симпатии, нужен 1 ключ. Если знакомство завершится раньше 10 сообщений, ключ вернётся.")}</p>
+  <p class="mu" style="margin-bottom:16px">${L("Өз ара жактырган адам менен чат ачуу үчүн 1 ачкыч керек. Чат 7 күн ачык болот.","Чтобы начать чат при взаимной симпатии, нужен 1 ключ. Чат открыт 7 дней.")}</p>
+  <div class="hadith" style="margin-top:0">🤲 ${payText()}</div>
   ${PLANS.map(([k,s],i)=>`<button class="plan ${plan===i?"on":""}" onclick="plan=${i};premium()"><div><b>${k} ${L("ачкыч","ключ")}</b><div class="mu">${Math.round(s/k)} ${L("сом / 1 ачкыч","сом / 1 ключ")}</div></div><div class="pr">${s} ${L("сом","сом")}</div></button>`).join("")}
-  <br><button class="btn" id="pb" onclick="pay()">${L("Төлөө","Оплатить")}</button>`);
+  <div class="card" style="font-size:14px;line-height:1.6;margin-top:14px">${refundText()}<br><br>${moneyText()}</div><button class="btn" id="pb" onclick="pay()">${L("Төлөө","Оплатить")}</button>`);
 }
 async function pay(){
   const b = $("#pb"); b.disabled = true;
