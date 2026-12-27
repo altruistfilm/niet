@@ -273,7 +273,7 @@ function showForm(){
   const d = draft.form || (draft.form = {
     name:p.name||"", age:p.age||"", city:p.city??"", height:p.height||"", weight:p.weight||"",
     cc:phSplit(p.phone)[0], phone:phSplit(p.phone)[1], edu:p.edu??"", job:p.job||"", status:p.marital??"", kids:p.kids??"",
-    nikah:p.nikah_count??0, cover:p.cover??"", namaz:p.namaz??"", ints:[...(p.interests||[])], about:p.about||"", seek:p.seek||"", photo:null
+    nikah:p.nikah_count??0, cover:p.cover??"", namaz:p.namaz??"", ints:[...(p.interests||[])], about:p.about||"", seek:p.seek||"", photo:null, open:p.photo_vis===2
   });
   const gender = edit ? me.gender : draft.gender;
   rerender = () => { saveFormState(); showForm(); };
@@ -306,7 +306,8 @@ function showForm(){
     <div class="f"><label>${L("Сүрөт (милдеттүү эмес)","Фото (необязательно)")}</label>
     <div class="photo-pick"><div class="ph" id="ph" style="${d.photo?`background-image:url(${d.photo})`:""}">${d.photo?"":"📷"}</div>
     <div><button class="btn ghost" style="padding:11px 14px" onclick="$('#file').click()">${L("Сүрөт тандоо","Выбрать фото")}</button>
-    <p class="mu" style="margin-top:8px">${L("Сүрөт ар дайым жашыруун. Валий кошулгандан кийин, сиз уруксат берсеңиз гана көрүнөт.","Фото всегда скрыто. Видно только после добавления вали и вашего разрешения.")}</p></div></div>
+    <p class="mu" style="margin-top:8px">${L(gender==="m" ? "Сүрөтүңүз жашыруун турат, ачууну өзүңүз чечесиз." : "Сүрөт ар дайым жашыруун. Валий кошулгандан кийин, сиз уруксат берсеңиз гана көрүнөт.", gender==="m" ? "Фото скрыто. Открывать его или нет, решаете вы." : "Фото всегда скрыто. Видно только после добавления вали и вашего разрешения.")}</p></div></div>
+    ${gender==="m" && (d.photo || (edit && me.photo_path)) ? `<div class="oath"><label style="display:flex;color:var(--tx);font-weight:600;font-size:14px;margin:6px 0 0"><input type="checkbox" id="f_open" style="width:22px;padding:0;appearance:auto;-webkit-appearance:auto" ${d.open?"checked":""}>${L("Сүрөтүмдү айымдарга дароо көрсөтөм. Жооп алуу мүмкүнчүлүгү жогору болот","Сразу показывать моё фото сёстрам. Так больше шансов на ответ")}</label></div>` : ""}
     <input type="file" id="file" accept="image/*" hidden onchange="pickPhoto(this)"></div>
   </div>
   <button class="btn" id="sv" onclick="saveForm()">${edit?L("Сактоо","Сохранить"):L("Анкетаны жөнөтүү","Отправить анкету")}</button>
@@ -315,6 +316,7 @@ function showForm(){
 function saveFormState(){
   const d = draft.form; if(!d) return;
   for (const k of ["name","age","city","height","weight","cc","phone","edu","job","status","kids","nikah","cover","namaz","about","seek"]) { const el=$("#f_"+k); if(el) d[k]=el.value; }
+  const op = $("#f_open"); if (op) d.open = op.checked;
 }
 function toggleInt(i){ saveFormState(); const a=draft.form.ints; const j=a.indexOf(i); if(j>=0) a.splice(j,1); else if(a.length<8) a.push(i); else toast(L("8ден ашпайт","Не больше 8")); showForm(); }
 function pickPhoto(inp){
@@ -366,7 +368,7 @@ async function saveForm(skip = false){
   const short = ["about","seek"].filter(k => String(d[k]||"").trim().length < 15);
   if (short.length && !skip) return askAbout(short);
   const b = $("#sv"); b.disabled = true; b.textContent = L("Жөнөтүлүүдө…","Отправка…");
-  const r = await call("save", { p:{ ...d, gender, phone }, photo: d.photo || undefined });
+  const r = await call("save", { p:{ ...d, gender, phone, pv: gender==="m" && $("#f_open") ? (d.open ? 2 : (me?.photo_vis===1 ? 1 : 0)) : undefined }, photo: d.photo || undefined });
   if (r.error) { b.disabled=false; b.textContent=L("Кайра жөнөтүү","Отправить снова"); return toast(errText(r.error)); }
   haptic("medium"); draft = {};
   const m = await call("me"); me = m.profile || me;
@@ -402,7 +404,7 @@ function drawFeed(){
   if (me && me.status!=="approved") return app(topBar(L("Анкеталар","Анкеты")) + statusBlock(me.status) + tabs());
   const p = feed[0];
   if (!p) return app(topBar(L("Анкеталар","Анкеты")) + findBar() + `<div class="empty"><div class="e">🌙</div><h2>${L("Азырынча жаңы анкета жок","Пока новых анкет нет")}</h2><p class="mu">${L("Кийинчерээк кайра кириңиз — жаңылары кошулуп турат.","Загляните позже — появляются новые.")}</p><br><button class="btn ghost" onclick="showFeed()">${L("Жаңылоо","Обновить")}</button></div>` + tabs());
-  app(topBar(L("Анкеталар","Анкеты")) + findBar() + profileCard(p) + `
+  app(topBar(L("Анкеталар","Анкеты")) + findBar() + profileCard(p, p.photo_url) + `
   <div class="actions">
     <button onclick="swipe(false)" aria-label="skip">✕</button>
     <button class="sm" onclick="undo()" ${lastSwiped?"":"disabled style='opacity:.35'"} aria-label="undo">↩</button>
@@ -483,6 +485,7 @@ function drawLikes(){
     const ini = esc((p.name||"?").trim()[0]||"?").toUpperCase();
     let btns = "";
     if (p.mutual) {
+      if (p.open_photo) btns += `<button onclick="seePhoto(${p.tg_id})">📷 ${L("Сүрөттү көрүү","Смотреть фото")}</button>`;
       if (p.has_photo && p.chat?.wali && p.chat.status==="active") {
         if (!p.req) btns += `<button onclick="askPhoto(${p.tg_id})">📷 ${L("Сүрөт сурау","Попросить фото")}</button>`;
         else if (p.req==="pending") btns += `<span class="badge b-wait">📷 ${L("Жооп күтүлүүдө","Ждём ответа")}</span>`;
@@ -492,6 +495,7 @@ function drawLikes(){
       btns += p.chat?.status==="ended" ? `<span class="badge b-no">🤝 ${L("Аяктаган","Завершено")}</span>`
         : `<button class="pr" onclick="${p.chat && !p.chat.locked ? `openChat(${p.chat.id})` : `startChat(${p.tg_id})`}">${p.chat && !p.chat.locked ? "💬 "+L("Чатты ачуу","Открыть чат") : chatBtn()}</button>`;
     }
+    if (!p.mutual && p.open_photo) btns += `<button onclick="seePhoto(${p.tg_id})">📷 ${L("Сүрөттү көрүү","Смотреть фото")}</button>`;
     return `<div class="card"><div class="li"><div class="av">${ini}</div><div style="flex:1"><div class="nm">${esc(p.name)}, ${esc(p.age)}</div><div class="mu">📍 ${esc(lst("city")[p.city]??"")}</div></div>
       ${p.mutual?`<span class="badge b-ok">💞 ${L("Өз ара","Взаимно")}</span>`:`<span class="badge b-wait">⏳</span>`}</div>
       <div class="mini">${btns || `<span class="mu">${L("Ал тараптан жооп күтүлүүдө","Ждём взаимности")}</span>`}</div><div id="c${p.tg_id}"></div></div>`;
@@ -509,7 +513,7 @@ async function askPhoto(id){
 async function seePhoto(id){
   const r = await call("photo", { id });
   if (r.error || !r.url) return toast(errText(r.error));
-  modal(`<img src="${esc(r.url)}" alt=""><p class="mu">${L("Бул сүрөт сизге гана ачылды. Аманатты сактаңыз.","Фото открыто только вам. Сохраняйте аманат.")}</p><br><button class="btn" data-close>OK</button>`);
+  modal(`<img src="${esc(r.url)}" alt=""><p class="mu">${L("Бул сүрөт аманат. Сактап алып, башкага жибербеңиз.","Это фото — аманат. Не сохраняйте и не пересылайте.")}</p><br><button class="btn" data-close>OK</button>`);
 }
 /* ---- Билдирүүлөр ---- */
 let bdg = { notifs:0, chats:0 }, chat = null, poll = null, sending = false;
@@ -752,12 +756,18 @@ async function showProfile(){
   profileCard({...me, has_photo:!!me.photo_path}, url) + `<br>
   <div class="card">
     <div class="sect" style="margin-top:0">${L("Сүрөтүм","Моё фото")}</div>
-    <div class="seg"><button class="${me.photo_vis!==1?"on":""}" onclick="setPv(0)">${L("Уруксат менен көрсөтөм","Показывать по разрешению")}</button><button class="${me.photo_vis===1?"on":""}" onclick="setPv(1)">${L("Такыр көрсөтпөйм","Не показывать")}</button></div>
+    <div class="seg">${me.gender==="m"?`<button class="${me.photo_vis===2?"on":""}" onclick="openPv()">${L("Айымдарга ачык","Открыто для сестёр")}</button>`:""}<button class="${me.photo_vis!==1&&me.photo_vis!==2?"on":""}" onclick="setPv(0)">${L("Валийден кийин, уруксат менен","После вали, по разрешению")}</button><button class="${me.photo_vis===1?"on":""}" onclick="setPv(1)">${L("Такыр көрсөтпөйм","Не показывать")}</button></div>
+    ${me.gender==="m"&&me.photo_vis!==2?`<p class="mu" style="margin-top:10px">${L("Сүрөтүңүздү айымдарга ачсаңыз, жооп алуу мүмкүнчүлүгү жогору болот.","Если открыть фото для сестёр, шансов на ответ больше.")}</p>`:""}
   </div>
   ${me.gender==="m"?`<div class="card"><div class="li" style="margin:0"><div class="av" style="background:linear-gradient(135deg,#E6C35C,#C9A227)">🔑</div><div style="flex:1"><div class="nm">${L("Ачкычтар","Ключи")}: ${me.keys||0}</div><div class="mu">${L("1 ачкыч = 1 чат. Анкета көрүү бекер","1 ключ = 1 чат. Анкеты бесплатно")}</div></div></div><br><button class="btn" onclick="premium()">${L("Ачкыч алуу","Купить ключи")}</button></div>`:
   `<div class="card"><div class="nm">🌸 ${L("Айымдар үчүн баары бекер","Для сестёр всё бесплатно")}</div><p class="mu">${L("Чат сиз үчүн акысыз.","Чат для вас бесплатный.")}</p></div>`}
   <button class="btn line" onclick="draft={};showForm()">✏️ ${L("Анкетаны өзгөртүү","Изменить анкету")}</button><br>
   <a class="btn ghost" href="https://t.me/${BOT}">💬 ${L("Админге жазуу / бот","Написать админу / бот")}</a>` + tabs());
+}
+function openPv(){
+  if (me.photo_vis === 2) return;
+  if (!me.photo_path) return toast(L("Адегенде сүрөт кошуңуз: «Анкетаны өзгөртүү»","Сначала добавьте фото: «Изменить анкету»"));
+  ask(L("Сүрөтүңүздү ачасызбы?","Открыть фото?"), L("Бекитилген айымдар сүрөтүңүздү анкетаңыздан дароо көрөт. Каалаган убакта кайра жаба аласыз.","Одобренные сёстры увидят ваше фото сразу в анкете. Закрыть можно в любой момент."), L("Ооба, ачам","Да, открыть"), () => setPv(2));
 }
 async function setPv(v){ const r = await call("set_pv", { pv:v }); if (r.error) return toast(errText(r.error)); me.photo_vis = v; showProfile(); }
 
