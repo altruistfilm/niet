@@ -66,7 +66,7 @@ p.mu,.mu{color:var(--mu);font-size:14px;line-height:1.45}
 .pcity{color:var(--mu);margin:4px 0 12px;font-size:14px}
 .sect{font-size:12px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 6px}
 .ptext{font-size:15px;line-height:1.5}
-.actions{display:flex;justify-content:center;gap:22px;margin:18px 0 6px}
+.actions{display:flex;justify-content:center;gap:22px;margin:18px 0 6px;position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;pointer-events:none} .actions button{pointer-events:auto} .hint{background:#EFE9FD;color:#4c1fb8;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px;font-weight:700;text-align:center;line-height:1.4}
 .actions button{width:66px;height:66px;border-radius:50%;border:0;background:#fff;box-shadow:0 6px 20px rgba(60,30,120,.15);font-size:28px}
 .actions .sm{width:52px;height:52px;font-size:20px;align-self:center}
 .actions .like{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
@@ -404,7 +404,7 @@ function drawFeed(){
   if (me && me.status!=="approved") return app(topBar(L("Анкеталар","Анкеты")) + statusBlock(me.status) + tabs());
   const p = feed[0];
   if (!p) return app(topBar(L("Анкеталар","Анкеты")) + findBar() + `<div class="empty"><div class="e">🌙</div><h2>${L("Азырынча жаңы анкета жок","Пока новых анкет нет")}</h2><p class="mu">${L("Кийинчерээк кайра кириңиз — жаңылары кошулуп турат.","Загляните позже — появляются новые.")}</p><br><button class="btn ghost" onclick="showFeed()">${L("Жаңылоо","Обновить")}</button></div>` + tabs());
-  app(topBar(L("Анкеталар","Анкеты")) + findBar() + profileCard(p, p.photo_url) + `
+  app(topBar(L("Анкеталар","Анкеты")) + findBar() + `<div class="hint">${L("💜 жакса · ✕ жакпаса","💜 нравится · ✕ не подходит")}<br>${feed.length>1?L(`Бассаңыз кийинкиси чыгат, дагы ${feed.length-1} анкета бар`,`Нажмите — откроется следующая. Ещё анкет: ${feed.length-1}`):L("Бул азырынча акыркы анкета","Пока это последняя анкета")}</div>` + profileCard(p, p.photo_url) + `
   <div class="actions">
     <button onclick="swipe(false)" aria-label="skip">✕</button>
     <button class="sm" onclick="undo()" ${lastSwiped?"":"disabled style='opacity:.35'"} aria-label="undo">↩</button>
